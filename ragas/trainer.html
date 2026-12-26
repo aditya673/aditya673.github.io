@@ -5,14 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Swara Practice — Ear Training</title>
     <meta name="description" content="Universal Hindustani classical ear trainer for swaras and ragas.">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&family=Noto+Sans+Devanagari:wght@400;500;600;700">
+    <script>
+        (function () {
+            var t;
+            try { t = localStorage.getItem('theme'); } catch (e) {}
+            if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/ragas.css">
 </head>
 <body>
     <main class="container">
         <header class="page-header">
-            <button id="langToggle" class="lang-toggle" type="button">English</button>
             <a class="back-link" href="index.html"><span class="back-arrow" aria-hidden="true">←</span> <span data-i18n="backLab">रागा लैब पर वापस</span></a>
+            <div class="header-actions">
+                <button id="langToggle" class="lang-toggle" type="button">English</button>
+                <button id="themeToggle" class="lang-toggle theme-toggle" type="button" aria-label="Toggle colour theme">◐</button>
+            </div>
             <h1 class="page-title" data-i18n="title">स्वर अभ्यास</h1>
             <p class="page-subtitle" data-i18n="subtitle">हिंदुस्तानी शास्त्रीय संगीत — श्रवण प्रशिक्षण</p>
         </header>
@@ -142,23 +155,4 @@
                             <div id="madhyaGrid" class="swara-grid"></div>
                         </div>
                         <div>
-                            <div id="mandraLabel" class="grid-label" data-i18n="mandra" hidden>मंद्र सप्तक</div>
-                            <div id="mandraGrid" class="swara-grid hidden"></div>
-                        </div>
-                    </div>
-                    <p class="panel-note" data-i18n="panelNote"></p>
-                </section>
-            </div>
-
-            <details class="panel shruti-ref">
-                <summary data-i18n="refTitle">श्रुति-स्थान की तालिका</summary>
-                <div id="shrutiRef" class="ref-body"></div>
-            </details>
-        </div>
-    </main>
-
-    <script src="js/raga-data.js"></script>
-    <script src="js/i18n.js"></script>
-    <script src="js/swara-app.js"></script>
-</body>
-</html>
+                            <div id="mandraLabel" class="grid-label" data-i18n="mandra" hidden>मंद्र स

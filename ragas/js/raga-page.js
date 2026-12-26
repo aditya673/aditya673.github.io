@@ -33,6 +33,7 @@
                     + `<div class="video-meta"><h3>${esc(title)}</h3>`
                     + (video.artist ? `<p class="artist">${esc(video.artist)}</p>` : '')
                     + (video.note ? `<p class="vnote">${esc(video.note)}</p>` : '')
+                    + (video.source ? `<p class="vsource">${esc(video.source)}</p>` : '')
                     + `<a href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener noreferrer">${esc(t('openYT'))}</a></div></article>`;
             }).join('');
             box.querySelectorAll('.video-thumb').forEach(button => {
@@ -59,6 +60,7 @@
         byId('ragaSubtitle').textContent = parts.filter(Boolean).join(' · ');
         document.title = `${ragaName(key)} — ${t('lab')}`;
         byId('trainerLink').href = `trainer.html?r=${encodeURIComponent(key)}`;
+        byId('harmoniumLink').href = `harmonium.html?r=${encodeURIComponent(key)}`;
     }
 
     function renderNav() {

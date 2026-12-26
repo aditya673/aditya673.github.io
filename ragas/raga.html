@@ -5,15 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Raga</title>
     <meta name="description" content="A raga page: collected performances and raga-specific ear training.">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&family=Noto+Sans+Devanagari:wght@400;500;600;700">
+    <script>
+        (function () {
+            var t;
+            try { t = localStorage.getItem('theme'); } catch (e) {}
+            if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/ragas.css">
     <script>window.LOCKED_RAGA = new URLSearchParams(location.search).get('r');</script>
 </head>
 <body class="raga-locked">
     <main class="container">
         <header class="page-header">
-            <button id="langToggle" class="lang-toggle" type="button">English</button>
             <a class="back-link" href="index.html"><span class="back-arrow" aria-hidden="true">←</span> <span data-i18n="backLab">रागा लैब पर वापस</span></a>
+            <div class="header-actions">
+                <button id="langToggle" class="lang-toggle" type="button">English</button>
+                <button id="themeToggle" class="lang-toggle theme-toggle" type="button" aria-label="Toggle colour theme">◐</button>
+            </div>
             <h1 class="page-title" id="ragaTitle"></h1>
             <p class="page-subtitle" id="ragaSubtitle"></p>
         </header>
@@ -187,6 +200,7 @@
 
             <section class="panel link-row">
                 <a href="trainer.html?r=" id="trainerLink" data-i18n="universalTrainer"></a>
+                <a href="harmonium.html?r=" id="harmoniumLink" data-i18n="harmoniumRagaLink"></a>
             </section>
             <nav class="raga-nav" id="ragaNav" aria-label="Ragas"></nav>
 
@@ -202,5 +216,24 @@
     <script src="js/collection.js"></script>
     <script src="js/swara-app.js"></script>
     <script src="js/raga-page.js"></script>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var btn = document.getElementById('themeToggle');
+            if (!btn) return;
+            function sync() {
+                var t = root.getAttribute('data-theme') || 'dark';
+                btn.setAttribute('aria-label', 'Toggle colour theme (currently ' + t + ')');
+                btn.setAttribute('title', 'Theme: ' + t);
+            }
+            sync();
+            btn.addEventListener('click', function () {
+                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('theme', next); } catch (e) {}
+                sync();
+            });
+        })();
+    </script>
 </body>
 </html>

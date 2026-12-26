@@ -109,7 +109,7 @@ Object.assign(I18N.hi, {
     backLab: 'रागा लैब पर वापस', universalTrainer: 'सार्वभौमिक स्वर अभ्यास',
     universalDesc: 'किसी भी राग या सभी बारह स्वरों पर स्वर पहचानने का अभ्यास करें।', openTrainer: 'अभ्यास खोलें',
     searchPlaceholder: 'राग खोजें…', filterAll: 'सभी', filterVideos: 'प्रदर्शन के साथ', filterPhrases: 'आरोह-अवरोह के साथ',
-    countRagas: '{n} राग', cardVideos: '{n} प्रदर्शन', cardPhrases: 'आरोह-अवरोह', noMatch: 'कोई राग नहीं मिला।',
+    countRagas: '{n} राग', cardVideos: '{n} प्रदर्शन', cardVideo: '{n} प्रदर्शन', cardPhrases: 'आरोह-अवरोह', noMatch: 'कोई राग नहीं मिला।',
     aboutTitle: 'इस परियोजना के बारे में',
     aboutText: 'यह एक चलती परियोजना है। हर राग के लिए मैं YouTube पर सुने हुए प्रदर्शन इकट्ठा करता हूँ, साथ में उस राग का विशिष्ट श्रवण अभ्यास (स्वर पहचान, गलत स्वर पहचानना, आगे का स्वर) और एक सार्वभौमिक स्वर अभ्यास है। श्रुति-स्थान और आरोह-अवरोह सामान्य परंपरा पर आधारित हैं और गुरु से मिलान के लिए खुले हैं; राग धीरे-धीरे जुड़ते रहेंगे।',
     secListen: 'सुनिए', secTrain: 'इस राग का श्रवण अभ्यास', videosEmpty: 'अभी इस राग के प्रदर्शन नहीं जुड़े हैं।',
@@ -121,14 +121,15 @@ Object.assign(I18N.hi, {
     oddCorrect: 'सही! स्थान {pos} पर {wrong} था, जबकि {right} होना चाहिए था।',
     oddWrong: 'गलत। गलत स्वर स्थान {pos} पर था: {wrong} (सही: {right})।',
     nextHint: '{kind} के पहले {n} स्वर बजे। अगला कौन-सा?', nextCorrect: 'सही! अगला स्वर {swara} है।', nextWrong: 'गलत। अगला स्वर {swara} था।',
-    refNone: 'इस राग के लिए अलग से श्रुति-स्थान नहीं रखे गए; सामान्य अनुपात लगते हैं।', posWord: 'स्थान'
+    refNone: 'इस राग के लिए अलग से श्रुति-स्थान नहीं रखे गए; सामान्य अनुपात लगते हैं।', posWord: 'स्थान',
+    harmoniumTitle: 'ट्यून्ड हारमोनियम', harmoniumDesc: 'राग की अपनी श्रुतियों में या अपनी चुनी हुई श्रुतियों में बजाइए; ट्यूनर के लिए सेंट-चार्ट भी।', openHarmonium: 'हारमोनियम खोलें', harmoniumRagaLink: 'इस राग की श्रुतियों में हारमोनियम'
 });
 Object.assign(I18N.en, {
     lab: 'Raga Lab', labSub: 'Collected performances and raga-specific ear training for every raga — an ongoing project',
     backLab: 'Back to Raga Lab', universalTrainer: 'Universal ear trainer',
     universalDesc: 'Practise identifying swaras in any raga, or across all twelve.', openTrainer: 'Open the trainer',
     searchPlaceholder: 'Search ragas…', filterAll: 'All', filterVideos: 'With performances', filterPhrases: 'With aaroh/avaroh',
-    countRagas: '{n} ragas', cardVideos: '{n} performances', cardPhrases: 'aaroh/avaroh', noMatch: 'No ragas match.',
+    countRagas: '{n} ragas', cardVideos: '{n} performances', cardVideo: '{n} performance', cardPhrases: 'aaroh/avaroh', noMatch: 'No ragas match.',
     aboutTitle: 'About this project',
     aboutText: 'This is an ongoing project. For each raga I collect YouTube performances I have listened to, alongside ear training specific to that raga (swara identification, spotting the wrong note, what comes next) and a universal ear trainer. Shruti positions and aaroh/avaroh follow common practice and are open to correction by my teacher; ragas will keep being added.',
     secListen: 'Listen', secTrain: 'Ear training for this raga', videosEmpty: 'No performances have been added for this raga yet.',
@@ -140,7 +141,8 @@ Object.assign(I18N.en, {
     oddCorrect: 'Correct! Position {pos} had {wrong} instead of {right}.',
     oddWrong: 'Not quite. The wrong note was at position {pos}: {wrong} (it should be {right}).',
     nextHint: 'The first {n} swaras of the {kind} were played. What comes next?', nextCorrect: 'Correct! The next swara is {swara}.', nextWrong: 'Not quite. The next swara was {swara}.',
-    refNone: 'This raga has no separate shruti positions; the standard ratios are used.', posWord: 'position'
+    refNone: 'This raga has no separate shruti positions; the standard ratios are used.', posWord: 'position',
+    harmoniumTitle: 'Tuned Harmonium', harmoniumDesc: 'Play in a raga’s own shrutis or in shrutis you choose, with a cents chart for your tuner.', openHarmonium: 'Open the harmonium', harmoniumRagaLink: 'Harmonium in this raga’s shruti'
 });
 // हिन्दी में यहाँ ही नाम-अनुसार क्रम; 'all' सबसे अंत में।
 function ragaKeys() {

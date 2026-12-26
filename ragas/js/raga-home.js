@@ -25,7 +25,7 @@
             return `<span class="mini${ati ? ' ati' : ''}">${esc(sym(swara))}</span>`;
         }).join('');
         const other = lang === 'hi' ? (RAGA_EN[key] || '') : raga.name;
-        const tags = (videos ? `<span class="tag has">${esc(t('cardVideos', { n: num(videos) }))}</span>` : '')
+        const tags = (videos ? `<span class="tag has">${esc(t(videos === 1 ? 'cardVideo' : 'cardVideos', { n: num(videos) }))}</span>` : '')
             + (PHRASES[key] ? `<span class="tag has">${esc(t('cardPhrases'))}</span>` : '');
         return `<a class="raga-card" href="raga.html?r=${encodeURIComponent(key)}">`
             + `<h3>${esc(ragaName(key))}</h3><p class="card-sub">${esc(other)}</p>`

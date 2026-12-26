@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tuned Harmonium</title>
+    <meta name="description" content="A harmonium you can tune to a raga’s shruti positions, or to shrutis you choose.">
+    <script>
+        (function () {
+            var t;
+            try { t = localStorage.getItem('theme'); } catch (e) {}
+            if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/ragas.css">
+</head>
+<body class="harmonium-page">
+    <main class="container">
+        <header class="page-header">
+            <a class="back-link" href="index.html"><span class="back-arrow" aria-hidden="true">←</span> <span data-i18n="backLab">रागा लैब पर वापस</span></a>
+            <div class="header-actions">
+                <button id="langToggle" class="lang-toggle" type="button">English</button>
+                <button id="themeToggle" class="lang-toggle theme-toggle" type="button" aria-label="Toggle colour theme">◐</button>
+            </div>
+            <h1 class="page-title" data-i18n="hTitle">ट्यून्ड हारमोनियम</h1>
+            <p class="page-subtitle" data-i18n="hSub"></p>
+        </header>
+
+        <div class="app-layout">
+            <section class="panel settings-grid compact">
+                <div class="field">
+                    <label class="field-label" for="scaleSelect" data-i18n="lblScale">आधार स्वर (सा)</label>
+                    <select id="scaleSelect"></select>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="ragaSelect" data-i18n="lblRaga">राग</label>
+                    <select id="ragaSelect"></select>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="tuningSelect" data-i18n="lblTuning">स्वरस्थान</label>
+                    <select id="tuningSelect">
+                        <option value="raga" data-i18n="tuningRaga">राग के अनुसार श्रुति</option>
+                        <option value="standard" data-i18n="tuningStd">सामान्य (शुद्ध अंतराल)</option>
+                        <option value="et" data-i18n="hTuningEt">समान ट्यूनिंग</option>
+                        <option value="custom" data-i18n="hTuningCustom">अपनी चुनी हुई</option>
+                    </select>
+                </div>
+            </section>
+
+            <section class="panel keys-panel">
+                <h2 class="section-title" data-i18n="hKeysTitle">कुंजियाँ</h2>
+
+                <div class="keys-toolbar">
+                    <div class="tool-group">
+                        <span class="field-label" data-i18n="hLayout"></span>
+                        <div class="seg" role="group" aria-label="Key layout">
+                            <button class="filter-chip layout-btn" type="button" data-layout="piano" aria-pressed="false"><span data-i18n="hLayoutPiano"></span></button>
+                            <button class="filter-chip layout-btn" type="button" data-layout="stack" aria-pressed="false"><span data-i18n="hLayoutStack"></span></button>
+                        </div>
+                    </div>
+                    <div class="tool-group" id="octaveGroup">
+                        <span class="field-label" data-i18n="hOctaveNow"></span>
+                        <div class="seg" role="group" aria-label="Octave">
+                            <button class="filter-chip octave-btn" type="button" data-octave="0"></button>
+                            <button class="filter-chip octave-btn active" type="button" data-octave="1"></button>
+                            <button class="filter-chip octave-btn" type="button" data-octave="2"></button>
+                        </div>
+                    </div>
+                    <div class="tool-group">
+                        <label class="field-label" for="droneSelect" data-i18n="hDroneNote"></label>
+                        <div class="inline">
+                            <button id="droneBtn" class="pill-toggle" type="button" aria-pressed="false" data-i18n="hDrone">ड्रोन</button>
+                            <select id="droneSelect"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="keys-options">
+                    <label class="check-label"><input type="checkbox" id="latchCheck"> <span data-i18n="hLatch"></span></label>
+                    <label class="check-label" id="highlightWrap"><input type="checkbox" id="highlightCheck"> <span data-i18n="hHighlight"></span></label>
+                    <label class="check-label" id="lockWrap"><input type="checkbox" id="lockCheck"> <span data-i18n="hLock"></span></label>
+                    <button id="stopAllBtn" class="secondary-button small" type="button" data-i18n="hStopAll"></button>
+                </div>
+
+                <div id="keyboardWrap" class="keyboard-wrap">
+                    <div id="pianoScroll" class="piano-scroll">
+                        <div id="pianoInner" class="piano-inner">
+                            <div id="keyboard" class="keyboard" role="group" aria-label="Harmonium keys"></div>
+                            <div id="kbRange" class="kb-range" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                    <div id="stackKeys" class="stack-keys" role="group" aria-label="Harmonium keys" hidden></div>
+                </div>
+                <input type="range" id="kbScroll" class="kb-scroll" min="0" max="1000" step="1" value="0" hidden>
+
+                <div id="nowPlaying" class="now-playing" aria-label="Sounding now"></div>
+                <p class="panel-note" id="keyHint"></p>
+                <p class="panel-note" data-i18n="hLayoutHint"></p>
+            </section>
+
+            <details class="panel collapsible" open>
+                <summary><span class="section-title" data-i18n="hSoundTitle">ध्वनि</span></summary>
+                <div class="sound-grid">
+                    <div class="checkbox-list">
+                        <label class="check-label"><input type="checkbox" id="reed-low"> <span data-i18n="hReedLow"></span></label>
+                        <label class="check-label"><input type="checkbox" id="reed-main"> <span data-i18n="hReedMain"></span></label>
+                        <label class="check-label"><input type="checkbox" id="reed-detune"> <span data-i18n="hReedDetune"></span></label>
+                        <label class="check-label"><input type="checkbox" id="reed-high"> <span data-i18n="hReedHigh"></span></label>
+                    </div>
+                    <div class="volume-field">
+                        <label class="volume-heading" for="bellows" data-i18n="hBellows"></label>
+                        <input type="range" id="bellows" min="0" max="1" step="0.05" value="0.7">
+                        <label class="volume-heading" for="volume" data-i18n="hVolume"></label>
+                        <input type="range" id="volume" min="0" max="1" step="0.05" value="0.8">
+                    </div>
+                </div>
+            </details>
+
+            <section class="panel">
+                <h2 class="section-title" data-i18n="hTableTitle"></h2>
+                <p class="ref-intro" data-i18n="hTableIntro"></p>
+                <div class="table-wrap"><table id="shrutiTable" class="ref-table shruti-table"></table></div>
+                <div class="action-row table-actions">
+                    <button id="resetBtn" class="secondary-button" type="button" data-i18n="hReset"></button>
+                    <button id="copyBtn" class="secondary-button" type="button" data-i18n="hCopy"></button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="js/raga-data.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/harmonium.js"></script>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var btn = document.getElementById('themeToggle');
+            if (!btn) return;
+            function sync() {
+                var t = root.getAttribute('data-theme') || 'dark';
+                btn.setAttribute('aria-label', 'Toggle colour theme (currently ' + t + ')');
+                btn.setAttribute('title', 'Theme: ' + t);
+            }
+            sync();
+            btn.addEventListener('click', function () {
+                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('theme', next); } catch (e) {}
+                sync();
+            });
+        })();
+    </script>
+</body>
+</html>
