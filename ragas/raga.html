@@ -30,6 +30,9 @@
             <h1 class="page-title" id="ragaTitle"></h1>
             <p class="page-subtitle" id="ragaSubtitle"></p>
         </header>
+        <div class="tools-row"><span class="card-badges" id="facts"></span>
+            <button class="text-button" id="keep"></button>
+            <a class="text-button" href="#nextSection" data-i18n="drillNextTitle"></a></div>
 
         <div class="app-layout">
             <section class="panel" id="listenSection">
@@ -44,6 +47,18 @@
                 <h2 class="raga-info-title" id="ragaInfoTitle"></h2>
                 <div id="ragaChips" class="chips"></div>
                 <div id="ragaPhrases" class="phrases"></div>
+                <div class="tools-row">
+                    <button class="text-button" id="playBoth" data-i18n="btnRaga"></button>
+                    <button class="text-button phrase-play" data-line="aaroh" data-i18n="lblAaroh"></button>
+                    <button class="text-button phrase-play" data-line="avaroh" data-i18n="lblAvaroh"></button>
+                    <label class="field-label"><span data-i18n="speed"></span>
+                    <select id="speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select></label>
+                    <button class="text-button" id="cancelSound" data-i18n="stop" hidden></button>
+                </div>
+                <p class="drill-desc" id="cue"></p>
+                <div class="tools-row" id="related"></div>
+                <details class="shruti-ref" id="references"><summary data-i18n="sources"></summary>
+                <div class="ref-body" id="sourceText"></div></details>
                 <p id="ragaNote" class="raga-note"></p>
             </section>
 
@@ -189,11 +204,17 @@
                 <p class="drill-desc" id="nextDesc" data-i18n="drillNextDesc"></p>
                 <div id="nextControls">
                     <div class="action-row">
-                        <button id="nextPlayBtn" class="primary-button" type="button"><span class="button-icon" aria-hidden="true">▶</span><span data-i18n="drillPlay"></span></button>
+                        <button id="nextPlayBtn" class="primary-button" type="button"><span class="button-icon" aria-hidden="true">▶</span><span data-i18n="playAlankaar"></span></button>
                         <button id="nextReplayBtn" class="secondary-button" type="button" disabled><span class="button-icon" aria-hidden="true">↻</span><span data-i18n="drillReplay"></span></button>
                     </div>
-                    <div id="nextOptions" class="next-options"></div>
+                    <div class="tools-row">
+                        <label><select id="direction" aria-label="Direction"><option value="either" data-i18n="either"></option><option value="up" data-i18n="up"></option><option value="down" data-i18n="down"></option></select></label>
+                        <label><select id="pace" aria-label="Tempo"><option value="0.65" data-i18n="slow"></option><option value="0.44" selected data-i18n="medium"></option><option value="0.30" data-i18n="fast"></option></select></label>
+                        <button class="text-button" id="stopDrill" data-i18n="stop" hidden></button>
+                    </div>
+                    <div id="nextOptions" hidden class="next-options"></div>
                     <div id="nextFeedback" class="feedback" role="status" aria-live="polite"></div>
+                    <div id="solution" class="phrase-notes"></div>
                     <p class="drill-score"><span data-i18n="drillScore"></span> <span id="nextScore">0/0</span></p>
                 </div>
             </section>
@@ -212,9 +233,13 @@
     </main>
 
     <script src="js/raga-data.js"></script>
+    <script src="js/guide-data.js"></script>
+    <script src="js/catalog.js"></script>
     <script src="js/i18n.js"></script>
+    <script src="js/lab.js"></script>
     <script src="js/collection.js"></script>
     <script src="js/swara-app.js"></script>
+    <script src="js/alankaar.js"></script>
     <script src="js/raga-page.js"></script>
     <script>
         (function () {

@@ -155,4 +155,46 @@
                             <div id="madhyaGrid" class="swara-grid"></div>
                         </div>
                         <div>
-                            <div id="mandraLabel" class="grid-label" data-i18n="mandra" hidden>मंद्र स
+                            <div id="mandraLabel" class="grid-label" data-i18n="mandra" hidden>मंद्र सप्तक</div>
+                            <div id="mandraGrid" class="swara-grid hidden"></div>
+                        </div>
+                    </div>
+                    <p class="panel-note" data-i18n="panelNote"></p>
+                </section>
+            </div>
+
+            <details class="panel shruti-ref">
+                <summary data-i18n="refTitle">श्रुति-स्थान की तालिका</summary>
+                <div id="shrutiRef" class="ref-body"></div>
+            </details>
+        </div>
+    </main>
+
+    <script src="js/raga-data.js"></script>
+    <script src="js/guide-data.js"></script>
+    <script src="js/catalog.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/lab.js"></script>
+    <script src="js/collection.js"></script>
+    <script src="js/swara-app.js"></script>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var btn = document.getElementById('themeToggle');
+            if (!btn) return;
+            function sync() {
+                var t = root.getAttribute('data-theme') || 'dark';
+                btn.setAttribute('aria-label', 'Toggle colour theme (currently ' + t + ')');
+                btn.setAttribute('title', 'Theme: ' + t);
+            }
+            sync();
+            btn.addEventListener('click', function () {
+                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('theme', next); } catch (e) {}
+                sync();
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -6,7 +6,7 @@ const SAPTAKS = [
 
 // तानपुरे की पहली तार (मंद्र सप्तक में): प, म, शुद्ध नि या कोमल नि।
 const TANPURA_TUNINGS = {
-    auto: { name: 'राग के अनुसार', en: 'According to the raga', ratio: null },
+    auto: { name: 'स्वतः चयन', en: 'Automatic', ratio: null },
     P:    { name: 'सा – प (पंचम)', en: 'Sa – Pa (Pancham)', ratio: 0.75 },
     m:    { name: 'सा – म (मध्यम)', en: 'Sa – Ma (Madhyam)', ratio: 2 / 3 },
     N:    { name: 'सा – शुद्ध नि', en: 'Sa – shuddha Ni', ratio: 15 / 16 },
@@ -18,6 +18,36 @@ const STORAGE_KEY = 'swarAbhyasSettings.v2' + (window.LOCKED_RAGA ? '.raga' : ''
 
 let lastFeedback = { key: 'msgStart', type: '', params: null };
 /* अनुप्रयोग की स्थिति */
+const sounding = new Set(), drones = new Set();
+let playTimers = [];
+function trackNodes(nodes, pool, end) {
+    for(const node of nodes) {
+        pool.add(node);
+        node.onended=()=>pool.delete(node);
+        node.stop(end);
+    }
+}
+function silence(pool) {
+    for(const node of pool) { try{node.stop()}catch{} }
+    pool.clear();
+}
+function stopSequence() {
+    playTimers.forEach(id=>clearTimeout(id));
+    playTimers=[];
+    silence(sounding);
+    state.isPlaying=false;
+    clearPhraseHighlight();
+    document.querySelectorAll('.playing').forEach(el=>el.classList.remove('playing'));
+    updateControls();
+}
+function retuneDrone() {
+    silence(drones);
+    if(state.tanpuraOn) {
+        clearInterval(state.tanpuraInterval);
+        scheduleTanpuraCycle();
+        state.tanpuraInterval=setInterval(scheduleTanpuraCycle,4500);
+    }
+}
 let audioCtx = null;
 let fluteMasterGain = null;
 let tanpuraMasterGain = null;
@@ -97,7 +127,7 @@ function isAti(swara, ratio) {
 }
 
 function swaraDetail(swara) {
-    return detailText(isAti(swara, effectiveRatio(swara)) ? 'अति कोमल' : swara.detail);
+    return detailText(isAti(swara, effectiveRatio(swara)) ? 'नीचा कोमल' : swara.detail);
 }
 
 function swaraName(swara) {
@@ -248,27 +278,29 @@ function playFluteNote(swara, saptakMult, timeOffset, duration = 0.8) {
     vibrato.start(t0);
     tremolo.start(t0);
     breath.start(t0, Math.random() * 1.5);
-    [osc, vibrato, tremolo, breath].forEach(node => node.stop(end + 0.05));
+    trackNodes([osc,vibrato,tremolo,breath],sounding,end+0.05);
 }
 
 // items: [{ swara, mult }]
 function playItems(items, { noteDuration = 0.8, gap = 0.1, onDone = null, onNote = null } = {}) {
+    if(state.isPlaying) return;
     initAudio();
+    playTimers=[];
     state.isPlaying = true;
     updateControls();
 
     items.forEach((item, index) => {
         if (!item.swara) return; // विराम
         playFluteNote(item.swara, item.mult, index * (noteDuration + gap), noteDuration);
-        if (onNote) window.setTimeout(() => onNote(index), index * (noteDuration + gap) * 1000);
+        if (onNote) playTimers.push(window.setTimeout(() => onNote(index), index * (noteDuration + gap) * 1000));
     });
 
     const totalDuration = items.length * (noteDuration + gap) * 1000;
-    window.setTimeout(() => {
+    playTimers.push(window.setTimeout(() => {
         state.isPlaying = false;
         updateControls();
         if (onDone) onDone();
-    }, totalDuration);
+    }, totalDuration));
 }
 
 function sequenceToItems(sequence) {
@@ -382,8 +414,7 @@ function playTanpuraString(ratio, startTime) {
 
     oscSaw.start(startTime);
     oscTri.start(startTime);
-    oscSaw.stop(startTime + 5.5);
-    oscTri.stop(startTime + 5.5);
+    trackNodes([oscSaw,oscTri],drones,startTime+5.5);
 }
 
 function tanpuraFirstRatio() {
@@ -416,6 +447,7 @@ function toggleTanpura() {
         state.tanpuraInterval = window.setInterval(scheduleTanpuraCycle, 4500);
     } else {
         window.clearInterval(state.tanpuraInterval);
+        silence(drones);
     }
 }
 
@@ -442,8 +474,8 @@ function loadSettings() {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (error) { saved = {}; }
 
-    if (saved.scale !== undefined && SCALES[saved.scale]) els.scaleSelect.value = saved.scale;
-    if (saved.raga && RAGAS[saved.raga]) state.raga = saved.raga;
+    if (Number.isInteger(Number(saved.scale)) && SCALES[saved.scale]) els.scaleSelect.value = saved.scale;
+    if (saved.raga && Object.hasOwn(RAGAS,saved.raga)) state.raga = saved.raga;
     if (saved.tuning === 'raga' || saved.tuning === 'standard') state.tuning = saved.tuning;
     if ([1, 2, 3, 4, 5].includes(Number(saved.mode))) state.modeLength = Number(saved.mode);
     if (STEP_LIMITS[saved.difficulty] !== undefined) state.difficulty = saved.difficulty;
@@ -500,15 +532,15 @@ function renderShrutiRef() {
     let rows = '';
     Object.keys(RAGAS).forEach(key => {
         const raga = RAGAS[key];
-        if (!raga.tuning) return;
+        if (!raga.tuning && !window.LOCKED_RAGA) return;
         if (window.LOCKED_RAGA && key !== window.LOCKED_RAGA) return;
-        const swaras = SWARAS.filter(s => raga.notes.includes(s.id) && raga.tuning[s.id] !== undefined);
+        const swaras = SWARAS.filter(s => raga.notes.includes(s.id) && (window.LOCKED_RAGA || raga.tuning[s.id] !== undefined));
         swaras.forEach((swara, index) => {
-            const used = raga.tuning[swara.id];
+            const used = raga.tuning?.[swara.id] ?? swara.ratio;
             const diff = Math.round(centsOf(used) - centsOf(swara.ratio));
             const sign = diff > 0 ? '+' : (diff < 0 ? '−' : '');
             rows += `<tr>${index === 0 ? `<th scope="rowgroup" rowspan="${swaras.length}">${ragaName(key)}</th>` : ''}`
-                + `<td>${sym(swara)}</td>`
+                + `<td>${swaraHTML(swara)} · ${detailText(swara.detail)}</td>`
                 + `<td>${ratioText(used)} · ${num(Math.round(centsOf(used)))}</td>`
                 + `<td>${ratioText(swara.ratio)} · ${num(Math.round(centsOf(swara.ratio)))}</td>`
                 + `<td>${sign}${num(Math.abs(diff))}</td></tr>`;
@@ -551,9 +583,14 @@ function setupUI() {
     loadSettings();
     // रागा लैब के किसी राग-पन्ने (LOCKED_RAGA) या ?r=राग वाले लिंक पर राग पहले से चुना जाता है।
     const forcedRaga = window.LOCKED_RAGA || new URLSearchParams(location.search).get('r');
-    if (forcedRaga && RAGAS[forcedRaga]) {
+    if (forcedRaga && Object.hasOwn(RAGAS,forcedRaga)) {
         state.raga = forcedRaga;
         els.ragaSelect.value = forcedRaga;
+    }
+    const params=new URLSearchParams(location.search);
+    if(!window.LOCKED_RAGA && params.has('sa') && /^(?:[0-9]|1[01])$/.test(params.get('sa'))) {
+        els.scaleSelect.value=params.get('sa');baseFreq=SCALES[els.scaleSelect.value].freq;
+        if(['standard','raga'].includes(params.get('tune'))) els.tuningSelect.value=state.tuning=params.get('tune');
     }
     els.mandraGrid.classList.toggle('hidden', !els.mandraCheck.checked);
     els.taarGrid.classList.toggle('hidden', !els.taarCheck.checked);
@@ -583,7 +620,7 @@ function notationHTML(items, offset) {
         if (item.mult === 0.5) classes.push('mandra');
         if (swara.id === 'M') classes.push('tivra');
         else if (!swara.isShuddha) classes.push(isAti(swara, effectiveRatio(swara)) ? 'ati' : 'komal');
-        return `<span class="${classes.join(' ')}" data-pos="${offset + index}">${sym(swara)}</span>`;
+        return `<span class="${classes.join(' ')}" data-pos="${offset + index}">${swaraHTML(swara)}</span>`;
     }).join('');
 }
 
@@ -610,10 +647,13 @@ function renderRagaInfo() {
         const ati = isAti(swara, ratio);
         if (ati) atiNames.push({ swara, ratio });
 
-        const chip = document.createElement('span');
+        const chip = document.createElement('button');
+        chip.type='button';
+        chip.dataset.pitch=swara.id;
+        chip.onclick=()=>{if(!state.isPlaying)playSingleNotePreview('madhya',swara.id)};
         chip.className = `chip ${swara.isShuddha ? 'shuddha' : 'vikrit'}${ati ? ' ati' : ''}`;
         chip.title = `${swaraName(swara)} — ${centsText(ratio)}`;
-        chip.innerHTML = `${sym(swara)}<small>${swaraDetail(swara)}</small>`;
+        chip.innerHTML = `${swaraHTML(swara)}<small>${swaraDetail(swara)}</small>`;
         els.ragaChips.appendChild(chip);
     });
 
@@ -629,7 +669,9 @@ function renderRagaInfo() {
     const note = lang === 'hi' ? raga.note : raga.noteEn;
     if (state.tuning === 'raga' && note) parts.push(note);
     els.ragaNote.innerText = parts.join(' ');
-    renderPhrases();
+    if (window.drawOutline) window.drawOutline();
+    else renderPhrases();
+    if(!window.LOCKED_RAGA) els.playRagaBtn.textContent=state.raga==='all'?Lab.tr('Hear all twelve','बारह स्वर सुनें'):t('btnRaga');
 }
 
 function updateGridState() {
@@ -649,7 +691,7 @@ function updateGridState() {
             button.classList.toggle('out-of-raga', !inRaga);
             button.classList.toggle('ati', ati);
             button.disabled = state.isPlaying || !inRaga;
-            button.querySelector('.swara-symbol').innerText = sym(swara);
+            button.querySelector('.swara-symbol').innerHTML = swaraHTML(swara);
             button.querySelector('.swara-detail').innerText = swaraDetail(swara);
             button.title = `${swaraName(swara)} — ${centsText(ratio)}`;
             button.setAttribute('aria-label', t('ariaNote', { oct: octaveWord(saptak.id), swara: swaraName(swara) }));
@@ -659,6 +701,10 @@ function updateGridState() {
 
 function updateControls() {
     const busy = state.isPlaying;
+    for(const field of [els.scaleSelect,els.ragaSelect,els.tuningSelect,els.modeSelect,els.stepSelect,els.mandraCheck,els.taarCheck,els.resetBtn]) field.disabled=busy;
+    document.querySelectorAll('.chip,.phrase-play,.play-note,#playBoth,#oddPlayBtn,#nextPlayBtn,#speed').forEach(b=>b.disabled=busy);
+    if ($('cancelSound')) $('cancelSound').hidden=!busy;
+    if(window.refreshDrills) window.refreshDrills();
     const hasPrompt = state.promptSequence.length > 0;
     els.playPromptBtn.disabled = busy;
     els.repeatPromptBtn.disabled = busy || !hasPrompt;
@@ -692,7 +738,7 @@ function renderVisualizer(isError = false) {
             }
             const symbol = document.createElement('span');
             symbol.className = 'slot-symbol';
-            symbol.innerText = sym(swara);
+            symbol.innerHTML = swaraHTML(swara);
             box.appendChild(symbol);
             const detail = document.createElement('span');
             detail.className = 'slot-detail';
@@ -848,11 +894,13 @@ function resetRound(message) {
 /* नियंत्रण */
 els.scaleSelect.addEventListener('change', event => {
     baseFreq = SCALES[event.target.value].freq;
+    retuneDrone();resetRound('msgStart');
     saveSettings();
 });
 
 els.ragaSelect.addEventListener('change', event => {
     state.raga = event.target.value;
+    retuneDrone();
     saveSettings();
     resetRound('msgRagaChanged');
 });
@@ -877,18 +925,21 @@ els.stepSelect.addEventListener('change', event => {
 
 els.tanpuraTuneSelect.addEventListener('change', event => {
     state.tanpuraTune = event.target.value;
+    retuneDrone();
     saveSettings();
 });
 
 els.mandraCheck.addEventListener('change', event => {
     els.mandraGrid.classList.toggle('hidden', !event.target.checked);
     updateOctaveLabels();
+    resetRound('msgStart');
     saveSettings();
 });
 
 els.taarCheck.addEventListener('change', event => {
     els.taarGrid.classList.toggle('hidden', !event.target.checked);
     updateOctaveLabels();
+    resetRound('msgStart');
     saveSettings();
 });
 
@@ -927,6 +978,8 @@ els.tanpuraVolSlider.addEventListener('input', event => {
 });
 
 document.addEventListener('keydown', event => {
+    if(event.key==='Escape' && state.isPlaying){stopSequence();resetRound('msgStart');window.clearDrills?.();return}
+    if(window.LOCKED_RAGA && $('practice')?.hidden) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target.matches('input, select, textarea')) return;
     const key = event.key.toLowerCase();
@@ -934,5 +987,6 @@ document.addEventListener('keydown', event => {
     if (key === 'r' && !els.repeatPromptBtn.disabled) repeatPrompt();
 });
 
-window.addEventListener('DOMContentLoaded', setupUI);
+document.addEventListener('DOMContentLoaded',setupUI);
+window.addEventListener('pagehide',()=>{stopSequence();if(state.tanpuraOn)toggleTanpura()});
     

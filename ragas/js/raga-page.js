@@ -1,79 +1,121 @@
-/* एक राग का पन्ना: प्रदर्शन, नोट्स और इस राग के विशिष्ट अभ्यास।
-   swara-app.js के बाद चलता है और उसके सामान्य फ़ंक्शन (playItems, getPhrases, notationHTML आदि) इस्तेमाल करता है। */
-(function () {
-    const key = window.LOCKED_RAGA;
-    const raga = RAGAS[key];
-    if (!raga || key === 'all') { location.replace('index.html'); return; }
+(() => {
+  const key=window.LOCKED_RAGA;
+  const parent=Object.hasOwn(PARENTS,key);
+  if(!parent&&!Object.hasOwn(GUIDE,key)){location.replace('index.html'); return}
+  const raga=RAGAS[key], info=GUIDE[key];
+  const {el:byId,tr,icon,clock,when,alt,group,mark,saved,saveLabel}=Lab;
+  const SEMI=Object.fromEntries(SWARAS.map((s,i)=>[s.id,i]));
+  const odd={round:null,answered:false,score:0,total:0};
+  const nxt={round:null,answered:false,score:0,total:0};
+  const comparison={
+    deshkar:'bhoopali',gujari_todi:'todi',komal_re_asavari:'asavari',dhani:'bhimpalasi',puriya_kalyan:'puriya',ramkali:'bhairav',shuddha_sarang:'brindavani_sarang',madhumad_sarang:'brindavani_sarang',lanka_dahan_sarang:'brindavani_sarang',gaud_sarang:'shuddha_sarang',
+    bhairav:'nat_bhairav',nat_bhairav:'bhairav',kirwani:'nat_bhairav',bhimpalasi:'patdeep',patdeep:'bhimpalasi',bhoopali:'shuddha_kalyan',shuddha_kalyan:'bhoopali',malkauns:'chandrakauns',chandrakauns:'malkauns',
+    asavari:'jaunpuri',jaunpuri:'asavari',bilawal:'alhaiya_bilawal',alhaiya_bilawal:'bilawal',bairagi_bhairav:'gunkali',gunkali:'bairagi_bhairav',shivranjani:'bhoopali',megh:'brindavani_sarang',brindavani_sarang:'megh',
+    madhuvanti:'multani',multani:'madhuvanti',todi:'multani',puriya_dhanashree:'shree',shree:'puriya_dhanashree',bhupal_todi:'vibhas',vibhas:'bhupal_todi',kafi:'bhimpalasi'
+  };
+  const link=(url,title)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a>';
+  const href=k=>'raga.html?r='+encodeURIComponent(k);
+  const videos=(COLLECTION[key]?.videos||[]).map(v=>({...v,id:v.id||v.url?.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1]})).filter(v=>/^[\w-]{11}$/.test(v.id||''));
 
-    const byId = id => document.getElementById(id);
-    const SEMI = { S: 0, r: 1, R: 2, g: 3, G: 4, m: 5, M: 6, P: 7, d: 8, D: 9, n: 10, N: 11 };
-    const odd = { round: null, answered: false, score: 0, total: 0 };
-    const nxt = { round: null, answered: false, score: 0, total: 0 };
-
-    /* ---------- प्रदर्शन और नोट्स ---------- */
-    function videoId(entry) {
-        if (entry.id) return entry.id;
-        const match = (entry.url || '').match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);
-        return match ? match[1] : null;
+  byId('videoList').addEventListener('error',event=>{
+    if(event.target.matches('.video-thumb img'))event.target.closest('.video-thumb').hidden=true;
+  },true);
+  function renderVideos(){
+    byId('listenSection').hidden=!videos.length;
+    byId('videoList').innerHTML=videos.map(v=>{
+      const url='https://www.youtube.com/watch?v='+v.id+(v.start?'&t='+v.start+'s':'');
+      const time=v.start?' · '+new Date(v.start*1000).toISOString().slice(11,19):'';
+      return '<article class="video-card"><a class="video-thumb" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'" aria-label="'+esc(t('openYT')+' · '+v.artist)+'">'+
+        '<img loading="lazy" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""><span class="play-badge" aria-hidden="true">▶</span></a><div class="video-meta"><h3>'+esc(tr(v.artist,v.artistHi||v.artist))+'</h3>'+
+        '<p class="artist">'+instrumentName(v.instrument)+' · '+esc(ragaName(key))+'</p>'+
+        '<p class="vsource">'+(v.listing?link(v.listing,v.source):esc(v.source))+'</p>'+
+        link(url,'▶ '+t('openYT')+time)+'</div></article>';
+    }).join('');
+    byId('listenNotes').textContent=videos.some(v=>v.start)?tr('Times open the selected track in a longer recording.','दिए समय से लंबी रिकॉर्डिंग में चुना हुआ राग खुलेगा।'):'';
+  }
+  function titleBookmark(){
+    const b=byId('keep');b.innerHTML='<span>'+(saved.has(key)?t('saved'):tr('Save','सहेजें'))+'</span>';
+    b.setAttribute('aria-pressed',saved.has(key));b.setAttribute('aria-label',saveLabel(key));b.title=saveLabel(key);
+  }
+  function tools(){
+    const args=new URLSearchParams({r:key,sa:els.scaleSelect.value,tune:state.tuning});
+    byId('trainerLink').href='trainer.html?'+args;
+    byId('harmoniumLink').href='harmonium.html?'+args;
+  }
+  function renderHeader(){
+    byId('ragaTitle').textContent=ragaName(key);
+    byId('ragaSubtitle').textContent=alt(key);
+    byId('ragaSubtitle').lang=tr('hi','en');
+    document.title=ragaName(key)+' · '+t('lab');
+    tools();
+    byId('direction').setAttribute('aria-label',tr('Direction','दिशा'));
+    byId('pace').setAttribute('aria-label',tr('Tempo','गति'));
+    byId('keep').hidden=parent;
+    if(parent){
+      byId('facts').textContent=PARENTS[key]?tr('Bhatkhande · Thaat','भातखंडे · थाट'):tr('Additional scale','अतिरिक्त स्वरक्रम');
+      byId('cue').textContent=t('parentHelp');
+      byId('related').innerHTML=PARENTS[key]?'<a href="index.html?thaat='+PARENTS[key]+'">'+tr('Explore ragas in this thaat','इस थाट के राग देखें')+'</a>':'';
+      byId('sourceText').innerHTML=link('https://ragajunglism.org/ragas/thaat/','George Howlett · Thaat');
+      return;
     }
-
-    function renderVideos() {
-        const entry = COLLECTION[key] || {};
-        const list = (entry.videos || []).filter(video => videoId(video));
-        const box = byId('videoList');
-        if (list.length === 0) {
-            box.innerHTML = `<p class="empty-note">${esc(t('videosEmpty'))} ${esc(t('videosHow'))}</p>`;
-        } else {
-            box.innerHTML = list.map((video, index) => {
-                const id = videoId(video);
-                const title = video.title || ragaName(key);
-                return `<article class="video-card">`
-                    + `<button class="video-thumb" type="button" data-index="${index}" aria-label="${esc(t('playVideo'))}: ${esc(title)}">`
-                    + `<img loading="lazy" src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt=""><span class="play-badge" aria-hidden="true">▶</span></button>`
-                    + `<div class="video-meta"><h3>${esc(title)}</h3>`
-                    + (video.artist ? `<p class="artist">${esc(video.artist)}</p>` : '')
-                    + (video.note ? `<p class="vnote">${esc(video.note)}</p>` : '')
-                    + (video.source ? `<p class="vsource">${esc(video.source)}</p>` : '')
-                    + `<a href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener noreferrer">${esc(t('openYT'))}</a></div></article>`;
-            }).join('');
-            box.querySelectorAll('.video-thumb').forEach(button => {
-                button.addEventListener('click', () => {
-                    const video = list[Number(button.dataset.index)];
-                    const frame = document.createElement('iframe');
-                    frame.className = 'video-frame';
-                    frame.src = `https://www.youtube-nocookie.com/embed/${videoId(video)}?autoplay=1&rel=0${video.start ? `&start=${Number(video.start)}` : ''}`;
-                    frame.title = video.title || ragaName(key);
-                    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-                    frame.allowFullscreen = true;
-                    button.replaceWith(frame);
-                });
-            });
-        }
-        byId('listenNotes').textContent = entry.notes || '';
-    }
-
-    function renderHeader() {
-        byId('ragaTitle').textContent = ragaName(key);
-        const other = lang === 'hi' ? (RAGA_EN[key] || '') : raga.name;
-        const parts = [other, t('swarasCount', { n: num(raga.notes.length) })];
-        if (raga.tuning && Object.keys(raga.tuning).length) parts.push(t('thatTuned'));
-        byId('ragaSubtitle').textContent = parts.filter(Boolean).join(' · ');
-        document.title = `${ragaName(key)} — ${t('lab')}`;
-        byId('trainerLink').href = `trainer.html?r=${encodeURIComponent(key)}`;
-        byId('harmoniumLink').href = `harmonium.html?r=${encodeURIComponent(key)}`;
-    }
-
-    function renderNav() {
-        const keys = ragaKeys().filter(k => k !== 'all');
-        const index = keys.indexOf(key);
-        const prev = keys[(index - 1 + keys.length) % keys.length];
-        const next = keys[(index + 1) % keys.length];
-        byId('ragaNav').innerHTML =
-            `<a href="raga.html?r=${encodeURIComponent(prev)}">${esc(t('prevRaga'))} · ${esc(ragaName(prev))}</a>`
-            + `<a href="raga.html?r=${encodeURIComponent(next)}">${esc(ragaName(next))} · ${esc(t('nextRaga'))}</a>`;
-    }
-
-    /* ---------- अभ्यास 1: गलत स्वर पहचानिए ---------- */
+    titleBookmark();
+    const vs=info.vs.match(/[a-z]'?/gi).map(i=>{
+      // Vadi and samvadi sources may name only a degree. Mark a variant only if unambiguous.
+      const variants=raga.notes.filter(n=>n.toLowerCase()===i[0].toLowerCase());
+      const note=variants.length===1?swaraHTML(SWARAS[SEMI[variants[0]]]):esc(sym(SWARAS[SEMI[i[0]]]));
+      return (i.endsWith("'")?tr('Upper ','तार '):'')+note;
+    });
+    let time=when(key);
+    if(['bahar','basant'].includes(key))time+=tr(' · Spring',' · वसंत');
+    if(['gaud_malhar','miyan_malhar'].includes(key))time+=tr(' · Monsoon',' · वर्षा ऋतु');
+    if(['dhani','bhairavi'].includes(key))time+=tr(' / flexible',' / किसी भी समय');
+    const fact=(label,value)=>'<span class="tag">'+label+' '+esc(value)+'</span>';
+    const degree=(label,note)=>'<span class="tag">'+label+' '+note+'</span>';
+    const thaatKey=parentKeys.find(k=>PARENTS[k]&&PARENTS[k]===info.thaat);
+    byId('facts').innerHTML=fact('',time)
+      +(thaatKey?'<a href="'+href(thaatKey)+'">'+fact(tr('Thaat','थाट'),group(key))+'</a>':fact(tr('Thaat','थाट'),group(key)))
+      +degree(tr('Vadi','वादी'),vs[0])+degree(tr('Samvadi','संवादी'),vs[1])
+      +'<a href="#references" id="sourceJump">'+esc(info.source)+'</a>';
+    byId('sourceJump').onclick=()=>byId('references').open=true;
+    byId('cue').textContent=info[lang];
+    const related=[...new Set([comparison[key],...Object.keys(GUIDE).filter(k=>k!==key&&RAGAS[k].notes.join('')===raga.notes.join(''))].filter(Boolean))].slice(0,3);
+    byId('related').innerHTML=related.length?'<p>'+tr('Compare with','तुलना करें')+'</p>'+related.map(k=>'<a href="'+href(k)+'">'+esc(ragaName(k))+'</a>').join(''):'';
+    const variation={
+      adana:tr('SwarGanga includes komal Ga on the way up and places Adana after midnight. Here we follow Tanarang, with Ga only in descent and an earlier night period.','स्वरगंगा में आरोह में भी कोमल ग है और समय मध्यरात्रि के बाद है। यहाँ तानरंग के अनुसार ग केवल अवरोह में है और समय रात्रि का दूसरा प्रहर है।'),
+      vachaspati:tr('Tanarang leaves the thaat unassigned. Darbar describes the Carnatic parent scale. The short ascent here follows the Hindustani example in Tanarang.','तानरंग में थाट निर्धारित नहीं है। दरबार में कर्नाटक संगीत के मेल का विवरण है। यहाँ छोटा आरोह तानरंग के हिंदुस्तानी उदाहरण के अनुसार है।'),
+      yaman:tr('This ascent includes Pa. Some teachers skip it between tivra Ma and Dha. The exercise follows the line above.','इस आरोह में प है। कुछ परंपराओं में तीव्र म से सीधे ध पर जाते हैं। अभ्यास ऊपर दिए क्रम का है।'),
+      jog:tr('Tanarang names Ma as vadi. Howlett highlights shuddha Ga and notes the use of both forms of Ni in earlier versions. The exercises here follow the komal Ni form.','तानरंग के अनुसार म वादी है। हाउलेट शुद्ध ग को प्रमुख मानते हैं और पुराने रूपों में दोनों नि का उल्लेख करते हैं। इस अभ्यास में केवल कोमल नि है।'),
+      asavari:tr('This is Shuddh Rishabh Asavari. A separate komal Re form and a form using both Re variants are also documented.','यह शुद्ध ऋषभ आसावरी है। कोमल रे और दोनों रे वाली आसावरी के रूप भी मिलते हैं।'),
+      kedar:tr('Here the ascent opens on shuddha Ma, as in the phrases discussed by Howlett and Tanarang. Tanarang also prints an ascent with tivra Ma. Ga is included for its passing use.','यहाँ आरोह में सा के बाद शुद्ध म लिया है। हाउलेट और तानरंग दोनों के दिए वाक्यों में यह प्रयोग मिलता है। तानरंग में तीव्र म का आरोह भी है। ग का स्पर्श होने के कारण उसे अभ्यास में रखा है।'),
+      khamaj:tr('Howlett lists a seven-note core. The practice version follows Tanarang and includes shuddha Ni in ascent as well as komal Ni in descent.','हाउलेट सात मुख्य स्वर देते हैं। तानरंग के अनुसार यहाँ आरोह में शुद्ध नि और अवरोह में कोमल नि लिया है।'),
+      gorakh_kalyan:tr('Tanarang describes both a Pa-free version and occasional touches of Pa. Howlett includes Pa in the wider set. The exercise uses the first version.','तानरंग में प के बिना और प के हल्के स्पर्श वाले दोनों प्रयोग हैं। हाउलेट प को भी गिनते हैं। इस अभ्यास में प नहीं है।'),
+      megh:tr('SwarGanga gives the note pattern and the vadi pair. The monsoon association comes from Howlett.','स्वरक्रम और वादी–संवादी स्वरगंगा के अनुसार हैं। वर्षा ऋतु का उल्लेख हाउलेट के विवरण में है।'),
+      chandrakauns:tr('The modern form uses shuddha Ni and komal Dha. Howlett also documents an older form with komal Ni and shuddha Dha.','आधुनिक रूप में शुद्ध नि और कोमल ध हैं। हाउलेट कोमल नि और शुद्ध ध वाले पुराने रूप का भी उल्लेख करते हैं।'),
+      basant:tr('Shuddha Ma is included for occasional phrases. Only tivra Ma occurs in the two short outlines.','कुछ वाक्यों में शुद्ध म आने के कारण उसे अभ्यास में रखा है। इन दोनों छोटे क्रमों में केवल तीव्र म है।'),
+      maru_bihag:tr('Both forms of Ma occur in performance. The short outline follows Tanarang and uses only tivra Ma.','गायन में दोनों म सुनाई देते हैं। तानरंग के इस छोटे स्वरक्रम में केवल तीव्र म है।'),
+      tilak_kamod:tr('The exercise uses shuddha Ni. Tanarang also records the occasional use of komal Ni during descent.','अभ्यास में शुद्ध नि है। तानरंग में कभी-कभी अवरोह में कोमल नि का भी उल्लेख है।')
+    }[key];
+    byId('sourceText').innerHTML='<p>'+(key==='megh'?tr('The thaat and vadi–samvadi pair follow ','थाट और वादी–संवादी का स्रोत '):tr('The time, thaat and vadi–samvadi pair above follow ','ऊपर दिए गए समय, थाट और वादी–संवादी का स्रोत '))+link(info.url,info.source)+tr('. The vadi is a prominent note and the samvadi its answering note. These choices can vary between teachers.',' है। वादी प्रमुख स्वर है और संवादी उसका सहचर। अलग परंपराओं में इनका चयन अलग हो सकता है।')+'</p>'
+      +'<p>'+tr('The two outlines simplify one teaching form. A swara used as a passing touch can be absent from both lines. The buttons include each pitch variant separately. Compare ','ये दोनों क्रम एक प्रचलित रूप के सरल उदाहरण हैं। केवल स्पर्श में आने वाला स्वर इनमें छूट सकता है। बटनों में स्वर के अलग-अलग रूप अलग दिखते हैं। तुलना करें — ')+(info.index?link(info.index,key==='adana'?'SwarGanga · Adana':key==='vachaspati'?'Darbar · Vachaspati':'George Howlett · Hindustani Raga Index'):link(info.url,'Tanarang · Adana'))+(info.also?' · '+link(info.also,'Tanarang'):'')+(key==='yaman'?' · '+link('https://www.swarganga.org/raags/184/yaman','SwarGanga')+' · '+link('https://darbar.org/raga/yaman/','Darbar'):'')+'.</p>'
+      +(variation?'<p>'+esc(variation)+'</p>':'')
+      +'<p>'+tr('Synthesised notes give pitch targets. Slides, oscillations and phrasing are best heard in performance. For a discussion of intonation, see ','यहाँ कृत्रिम ध्वनि से स्वरस्थान का संकेत मिलता है। मींड, आंदोलन और स्वर का लगाव समझने के लिए गायन या वादन सुनें। स्वरस्थान पर चर्चा के लिए देखें — ')+link('https://doi.org/10.1080/09298215.2013.831109','Rao & Rao (2014), §3.2')+'.</p>';
+  }
+  function renderNav(){
+    const keys=parent?parentKeys:ragaKeys().filter(k=>GUIDE[k]),i=keys.indexOf(key);
+    byId('ragaNav').innerHTML=[-1,1].map(d=>{const k=keys[(i+d+keys.length)%keys.length];return '<a href="'+href(k)+'"><small>'+(parent?(d<0?tr('Previous','पिछला'):tr('Next','अगला')):t(d<0?'prevRaga':'nextRaga'))+'</small> · '+esc(ragaName(k))+'</a>'}).join('');
+    try{const q=sessionStorage.getItem('raga-list-query');if(q)document.querySelector('.back-link').href='index.html?'+new URLSearchParams(q)}catch{}
+  }
+  function itemText(i){return (i.mult===2?tr('Upper ','तार '):i.mult===.5?tr('Lower ','मंद्र '):'')+swaraName(i.swara)}
+  function playLine(dir){
+    if(state.isPlaying)return;
+    const p=getPhrases(key), n=p.aaroh.length+1;
+    const list=dir==='both'?[...p.aaroh,{swara:null},...p.avaroh]:p[dir];
+    const rate=Number(byId('speed').value);
+    playItems(list,{noteDuration:.62/rate,gap:.065/rate,onNote:i=>highlightPhraseNote(i+(dir==='avaroh'?n:0)),onDone:clearPhraseHighlight});
+  }
+  document.querySelectorAll('.phrase-play').forEach(b=>b.onclick=()=>playLine(b.dataset.line));
+  byId('playBoth').onclick=()=>playLine('both');
+  byId('keep').onclick=()=>{mark(key);titleBookmark()};
     const ODD_LENGTH = 6;
 
     function showScore(id, box) { byId(id).textContent = `${num(box.score)}/${num(box.total)}`; }
@@ -121,7 +163,7 @@
         const items = base.map(swara => ({ swara, mult: 1 }));
         items[pos] = { swara: wrong, mult: 1 };
         odd.round = { items, pos, wrong, right };
-        odd.answered = false;
+        odd.answered = false;odd.choice=null;
         oddButtons(true);
         byId('oddFeedback').textContent = '';
         byId('oddFeedback').className = 'feedback';
@@ -133,6 +175,7 @@
         const round = odd.round;
         if (!round || odd.answered || state.isPlaying) return;
         odd.answered = true;
+        odd.choice=i;window.refreshDrills();
         odd.total++;
         const ok = i === round.pos;
         if (ok) odd.score++;
@@ -146,63 +189,94 @@
     }
 
     /* ---------- अभ्यास 2: आगे कौन-सा स्वर? ---------- */
-    function pitchOf(item) { return SEMI[item.swara.id] + 12 * Math.log2(item.mult); }
-
-    function nextNewRound() {
-        if (state.isPlaying) return;
-        const phrases = getPhrases(key);
-        if (!phrases) return;
-        const useAaroh = Math.random() < 0.5;
-        const phrase = useAaroh ? phrases.aaroh : phrases.avaroh;
-        if (phrase.length < 3) return;
-        const k = 2 + Math.floor(Math.random() * (phrase.length - 2));
-        const unique = new Map();
-        [...phrases.aaroh, ...phrases.avaroh].forEach(item => unique.set(`${item.swara.id}|${item.mult}`, item));
-        const options = [...unique.values()].sort((a, b) => pitchOf(a) - pitchOf(b));
-        nxt.round = { prefix: phrase.slice(0, k), target: phrase[k], options, kind: t(useAaroh ? 'lblAaroh' : 'lblAvaroh'), n: k };
-        nxt.answered = false;
-        byId('nextOptions').innerHTML = options.map((item, i) =>
-            `<button class="opt-btn" type="button" data-i="${i}">${notationHTML([item], 0)}</button>`).join('');
-        byId('nextFeedback').textContent = t('nextHint', { kind: nxt.round.kind, n: num(k) });
-        byId('nextFeedback').className = 'feedback';
-        byId('nextReplayBtn').disabled = false;
-        playItems(nxt.round.prefix, { noteDuration: 0.6, gap: 0.05 });
+    function displayNext(){
+        const r=nxt.round;
+        const feedback=byId('nextFeedback'), choices=byId('nextOptions');
+        byId('solution').replaceChildren();
+        choices.hidden=!r||nxt.listening;
+        feedback.className='feedback';
+        if(!r){choices.replaceChildren();feedback.textContent='';return}
+        if(nxt.listening){
+            choices.replaceChildren();
+            feedback.textContent=tr('Listen for the repeating pattern…','दोहराते हुए स्वरक्रम को सुनें…');
+            return;
+        }
+        choices.innerHTML=r.options.map((x,i)=>{
+            const status=nxt.answered?(r.target===x?' correct':nxt.choice===i?' wrong':''):'';
+            return '<button class="opt-btn'+status+'" data-i="'+i+'" aria-label="'+esc(itemText(x))+'"'+(nxt.answered||state.isPlaying?' disabled':'')+'>'+notationHTML([x],0)+'</button>';
+        }).join('');
+        if(!nxt.answered){feedback.textContent=t('nextHint');return}
+        const ok=r.options[nxt.choice]===r.target;
+        feedback.textContent=t(ok?'nextCorrect':'nextWrong',{swara:itemText(r.target)});
+        feedback.className='feedback '+(ok?'success':'error');
+        byId('solution').innerHTML=r.groups.map(group=>'<span>'+notationHTML(group,0)+'</span>').join(' · ');
     }
-
-    function nextAnswer(i) {
-        const round = nxt.round;
-        if (!round || nxt.answered || state.isPlaying) return;
-        nxt.answered = true;
-        nxt.total++;
-        const chosen = round.options[i];
-        const ok = chosen.swara.id === round.target.swara.id && chosen.mult === round.target.mult;
-        if (ok) nxt.score++;
-        const buttons = byId('nextOptions').querySelectorAll('.opt-btn');
-        round.options.forEach((item, index) => {
-            if (item.swara.id === round.target.swara.id && item.mult === round.target.mult) buttons[index].classList.add('correct');
-        });
-        if (!ok) buttons[i].classList.add('wrong');
-        const feedback = byId('nextFeedback');
-        feedback.textContent = t(ok ? 'nextCorrect' : 'nextWrong', { swara: swaraName(round.target.swara) });
-        feedback.className = `feedback ${ok ? 'success' : 'error'}`;
-        showScore('nextScore', nxt);
-        playItems([...round.prefix, round.target], { noteDuration: 0.6, gap: 0.05 });
+    function playNext(){
+        if(state.isPlaying||!nxt.round)return;
+        const r=nxt.round;
+        nxt.listening=!nxt.answered;
+        displayNext();
+        byId('stopDrill').hidden=false;
+        playItems(nxt.answered?r.full:r.prefix,{noteDuration:Number(byId('pace').value),gap:.045,onDone(){
+            byId('stopDrill').hidden=true;
+            nxt.listening=false;
+            displayNext();
+        }});
     }
-
-    /* ---------- भाषा बदलने पर / आरम्भ ---------- */
-    function renderAll() {
-        renderHeader();
-        renderVideos();
-        renderNav();
-        showScore('oddScore', odd);
-        showScore('nextScore', nxt);
-        const hasPhrases = Boolean(getPhrases(key));
-        byId('nextControls').hidden = !hasPhrases;
-        byId('nextDesc').textContent = hasPhrases ? t('drillNextDesc') : t('drillNeedsPhrases');
-        if (!odd.round) oddButtons(false);
+    function nextNewRound(){
+        if(state.isPlaying)return;
+        nxt.round=makeAlankaar(raga.notes,byId('direction').value);
+        nxt.answered=false;nxt.choice=null;
+        playNext();
     }
-    window.onLanguageApplied = renderAll;
-
+    function nextAnswer(i){
+        if(!nxt.round||nxt.answered||nxt.listening||state.isPlaying)return;
+        nxt.answered=true;nxt.choice=i;nxt.total++;
+        if(nxt.round.options[i]===nxt.round.target)nxt.score++;
+        showScore('nextScore',nxt);
+        playNext();
+    }
+    byId('stopDrill').onclick=()=>{
+        stopSequence();
+        if(nxt.listening)nxt.round=null;
+        nxt.listening=false;
+        byId('stopDrill').hidden=true;
+        displayNext();window.refreshDrills();
+    };
+    window.refreshDrills=()=>{
+      byId('direction').disabled=byId('pace').disabled=state.isPlaying;
+      for (const [d,id] of [[odd,'odd'],[nxt,'next']]){
+        byId(id+'ReplayBtn').disabled=state.isPlaying||!d.round;
+        document.querySelectorAll(id==='odd'?'.pos-btn':'.opt-btn').forEach(b=>b.disabled=state.isPlaying||!d.round||d.answered);
+      }
+    };
+    window.clearDrills=()=>{
+      for (const [d,id] of [[odd,'odd'],[nxt,'next']]){
+        d.round=null;d.answered=false;
+        byId(id+'Feedback').textContent='';
+      }
+      oddButtons(false);nxt.listening=false;byId('stopDrill').hidden=true;displayNext();
+      window.refreshDrills();
+    };
+    function renderAll(){
+        renderHeader();renderVideos();renderNav();
+        showScore('oddScore',odd);showScore('nextScore',nxt);
+        if(!odd.round) oddButtons(false);
+        else {
+          document.querySelectorAll('.pos-btn').forEach((b,i)=>{b.textContent=num(i+1);b.setAttribute('aria-label',t('posWord')+' '+num(i+1))});
+          const r=odd.round;
+          if(odd.answered)byId('oddFeedback').textContent=t(odd.choice===r.pos?'oddCorrect':'oddWrong',{pos:num(r.pos+1),wrong:swaraName(r.wrong)});
+        }
+        displayNext();
+        window.refreshDrills();
+    }
+    window.onLanguageApplied=renderAll;
+    [els.scaleSelect,els.tuningSelect].forEach(b=>b.addEventListener('change',()=>{tools();window.clearDrills()}));
+    byId('cancelSound').onclick=()=>{stopSequence();resetRound('msgStart');window.clearDrills()};
+    byId('resetScoreBtn').addEventListener('click',()=>{
+      odd.score=odd.total=nxt.score=nxt.total=0;
+      window.clearDrills();showScore('oddScore',odd);showScore('nextScore',nxt);
+    });
     document.addEventListener('DOMContentLoaded', () => {
         byId('oddPlayBtn').addEventListener('click', oddNewRound);
         byId('oddReplayBtn').addEventListener('click', () => { if (odd.round && !state.isPlaying) oddPlay(odd.round.items); });
@@ -211,9 +285,7 @@
             if (button && !button.disabled) oddAnswer(Number(button.dataset.i));
         });
         byId('nextPlayBtn').addEventListener('click', nextNewRound);
-        byId('nextReplayBtn').addEventListener('click', () => {
-            if (nxt.round && !state.isPlaying) playItems(nxt.answered ? [...nxt.round.prefix, nxt.round.target] : nxt.round.prefix, { noteDuration: 0.6, gap: 0.05 });
-        });
+        byId('nextReplayBtn').addEventListener('click',playNext);
         byId('nextOptions').addEventListener('click', event => {
             const button = event.target.closest('.opt-btn');
             if (button) nextAnswer(Number(button.dataset.i));

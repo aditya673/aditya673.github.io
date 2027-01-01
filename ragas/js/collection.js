@@ -1,36 +1,94 @@
-/* मेरा संग्रह / My collection
-   हर राग के लिए YouTube प्रदर्शन और सुनने के नोट्स यहाँ भरें। राग की कुंजी वही है जो raga-data.js के RAGAS में है
-   (जैसे yaman, bhairav, todi, marwa)। नीचे हर कुंजी के लिए यह रूप चलता है:
-
-   yaman: {
-       notes: 'इस राग को सुनते समय जो पकड़ में आया, उसके नोट्स (खाली पंक्ति से नया अनुच्छेद)।',
-       videos: [
-           { url: 'https://www.youtube.com/watch?v=XXXXXXXXXXX',   // या केवल id: 'XXXXXXXXXXX'
-             title: 'प्रदर्शन का शीर्षक', artist: 'कलाकार', note: 'छोटी टिप्पणी', source: 'स्रोत/चैनल (वैकल्पिक)', start: 0 }   // start सेकंड में (वैकल्पिक)
-       ]
-   }
-*/
-/* ── अनुष्टुप भट्टाचार्य के चैनल से ──
-   चैनल: https://www.youtube.com/@AnustupBhattacharyyaSitar  (सितार; 2013 से भारतीय शास्त्रीय संगीत)
-   नीचे वही वीडियो हैं जिनका राग मैंने चैनल पर दिखे शीर्षक/विवरण से सत्यापित किया है।
-   उनके निजी पन्ने (homepages.iitb.ac.in/~bhattacharyya) पर "My Videos" में ये और YouTube वीडियो-ID भी हैं, जिनका राग मैं पहचान नहीं सका;
-   राग जानने पर उन्हें संबंधित राग की videos सूची में जोड़ दें:
-       TwaJVngpDEI, 8x2AZctC5Ds, purTQRqRvws, nyugnPnMscM, aNoFCpSgRPI, aUlgs8KwO9g, tW-TQgHE7MU, 4BGfCDQzXhA
-   चैनल का एक और सत्यापित वीडियो: राग रागेश्री (पं. बलराम पाठक, सितार; तबला पं. महापुरुष मिश्र; AIR अभिलेखागार) — id: T7h0x9k1mFY।
-   यह राग अभी रागा लैब में नहीं है; जुड़ने पर इसे वहाँ रखें।  */
+// User-supplied links. Credits are checked against the listings linked here.
 const COLLECTION = {
-    ahir_bhairav: {
-        notes: 'सुबह का राग, जिसमें खमाज (कुछ के अनुसार काफी) और भैरव का मेल माना जाता है। चैनल के विवरण के अनुसार।',
-        videos: [
-            { id: 'hbrZpAiL_Ls', title: 'Sitar – Raag Ahir Bhairav', artist: 'Anustup Bhattacharyya (sitar) with Raj Bhadra',
-              note: 'Ahir Bhairav is a morning raag, a blend of Khamaj (some say Kafi) and Bhairav.',
-              source: 'YouTube · Anustup Bhattacharyya' }
-        ]
-    },
-    jog: {
-        notes: '',
-        videos: [
-            { url: 'https://www.youtube.com/watch?v=EFvX7R_CHKk', title: 'Raag Jog', artist: 'Pt. Hariprasad Chaurasia', note: '' }
-        ]
-    }
+  ahir_bhairav: {
+    videos:[{instrument:'sitar',id:'hbrZpAiL_Ls',title:'Sitar – Raag Ahir Bhairav',artist:'Anustup Bhattacharyya with Raj Bhadra',artistHi:'अनुष्टुप् भट्टाचार्य और राज भद्र',listing:'https://homepages.iitb.ac.in/~bhattacharyya/',source:'Anustup Bhattacharyya · IIT Bombay'}]
+  },
+  jog: {
+    videos:[{instrument:'flute',url:'https://www.youtube.com/watch?v=EFvX7R_CHKk',title:'Raag Jog',artist:'Pt. Hariprasad Chaurasia',artistHi:'पं. हरिप्रसाद चौरसिया',listing:'https://rangayyan.ca/WebsiteMusic/RagaWebLinks.pdf#page=9',source:'Raga Web Links · p. 9'}]
+  }
 };
+
+// Each start is in seconds from the linked uploader's track list.
+for(const {k,...video} of [
+  {"k":"yaman","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"pfvemvF__E0","source":"Saregama Hindustani Classical","start":0},
+  {"k":"bhairavi","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"tLXNNejKhJs","source":"Saregama Hindustani Classical","start":0},
+  {"k":"ahir_bhairav","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"9GlMrtTfSD0","source":"SAGARIKA CLASSICAL","start":0},
+  {"k":"malkauns","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"ivUt1A4kb58","source":"Classical Music","start":0},
+  {"k":"bhimpalasi","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"Kk9to6Xk1K8","source":"Classical Music","start":0},
+  {"k":"shuddha_sarang","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"CTNw2Q_A3sc","source":"Saregama Hindustani Classical","start":0},
+  {"k":"bageshri","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"pDNRnG5WE-M","source":"Komal Nishad Classical Music","start":0},
+  {"k":"jhinjhoti","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"0DlxtPaVOBk","source":"DD Bharati","start":0},
+  {"k":"marwa","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"051cKPUmGIs","source":"Classical Music","start":0},
+  {"k":"lalit","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"smYksULTb4I","source":"Music Today","start":0},
+  {"k":"miyan_malhar","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"fM5RrIhzf04","source":"Komal Nishad Classical Music","start":0},
+  {"k":"hansadhwani","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"KftaoaOif-Q","source":"T-Series Classical","start":0},
+  {"k":"brindavani_sarang","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"tcDwBZlzVI8","source":"Music Today","start":0},
+  {"k":"desh","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"soEvUHEgExM","source":"Saregama Hindustani Classical","start":6},
+  {"k":"pilu","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"soEvUHEgExM","source":"Saregama Hindustani Classical","start":2475},
+  {"k":"jaijaiwanti","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"soEvUHEgExM","source":"Saregama Hindustani Classical","start":2946},
+  {"k":"nat_bhairav","instrument":"flute","artist":"Hariprasad Chaurasia","artistHi":"हरिप्रसाद चौरसिया","id":"DnyoiezPO1Y","source":"Saregama Hindustani Classical","start":5},
+  {"k":"yaman","instrument":"flute","artist":"Pannalal Ghosh","artistHi":"पन्नालाल घोष","id":"HBxtdKqiITM","source":"Saregama Hindustani Classical","start":6},
+  {"k":"pilu","instrument":"flute","artist":"Pannalal Ghosh","artistHi":"पन्नालाल घोष","id":"HBxtdKqiITM","source":"Saregama Hindustani Classical","start":1714},
+  {"k":"hansadhwani","instrument":"flute","artist":"Pannalal Ghosh","artistHi":"पन्नालाल घोष","id":"HBxtdKqiITM","source":"Saregama Hindustani Classical","start":2557},
+  {"k":"basant_mukhari","instrument":"flute","artist":"Pannalal Ghosh","artistHi":"पन्नालाल घोष","id":"HBxtdKqiITM","source":"Saregama Hindustani Classical","start":2732},
+  {"k":"basant","instrument":"flute","artist":"Pannalal Ghosh","artistHi":"पन्नालाल घोष","id":"ao5_ZlF91L8","source":"Saregama Hindustani Classical","start":0},
+  {"k":"todi","instrument":"flute","artist":"Pannalal Ghosh","artistHi":"पन्नालाल घोष","id":"j2yYCYEYnys","source":"Prasar Bharati Archives","start":0},
+  {"k":"puriya","instrument":"flute","artist":"Ronu Majumdar","artistHi":"रोनू मजूमदार","id":"x8OZiHZouwU","source":"WildFilmsIndia","start":0},
+  {"k":"shree","instrument":"flute","artist":"Rajendra Prasanna","artistHi":"राजेंद्र प्रसन्ना","id":"Ub1m8mVxvT0","source":"Pt. Rajendra Prasanna","start":0},
+  {"k":"brindavani_sarang","instrument":"flute","artist":"Rupak Kulkarni & Rakesh Chaurasia","artistHi":"रूपक कुलकर्णी और राकेश चौरसिया","id":"E2z9P5P_hDU","source":"Saregama Hindustani Classical","start":0},
+  {"k":"bhairavi","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"FjwCSNkRiBo","source":"Saregama Hindustani Classical","start":0},
+  {"k":"puriya_dhanashree","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"ziRQqF6-OCk","source":"Saregama Hindustani Classical","start":0},
+  {"k":"brindavani_sarang","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"rE97arXYdlQ","source":"T-Series Classical","start":0},
+  {"k":"durga","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"e64NqEsbQb4","source":"T-Series Classical","start":0},
+  {"k":"todi","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":6},
+  {"k":"shuddha_sarang","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":216},
+  {"k":"ahir_bhairav","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":423},
+  {"k":"jaunpuri","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":626},
+  {"k":"tilak_kamod","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":815},
+  {"k":"bhimpalasi","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":1004},
+  {"k":"maru_bihag","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":1723},
+  {"k":"shuddha_kalyan","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":2710},
+  {"k":"desh","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":5561},
+  {"k":"bhupal_todi","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":6304},
+  {"k":"madhuvanti","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":7497},
+  {"k":"malkauns","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"MkWId7Fmnik","source":"Saregama Hindustani Classical","start":8722},
+  {"k":"kamod","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"fHWStilq1e8","source":"Saregama Hindustani Classical","start":1776},
+  {"k":"gujari_todi","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"fHWStilq1e8","source":"Saregama Hindustani Classical","start":3631},
+  {"k":"bhoopali","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"fHWStilq1e8","source":"Saregama Hindustani Classical","start":5115},
+  {"k":"pilu","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"fHWStilq1e8","source":"Saregama Hindustani Classical","start":1204},
+  {"k":"jogiya","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"fcjzK5vp4EI","source":"Saregama Hindustani Classical","start":8380},
+  {"k":"lalit","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"yoH36u7zEK8","source":"Saregama Hindustani Classical","start":6},
+  {"k":"bihag","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"yoH36u7zEK8","source":"Saregama Hindustani Classical","start":930},
+  {"k":"yaman","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"yoH36u7zEK8","source":"Saregama Hindustani Classical","start":1226},
+  {"k":"purvi","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"yoH36u7zEK8","source":"Saregama Hindustani Classical","start":1694},
+  {"k":"shivranjani","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"yoH36u7zEK8","source":"Saregama Hindustani Classical","start":3499},
+  {"k":"shankara","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"DhlXXv-v8uA","source":"Sony Music India Classical","start":2225},
+  {"k":"bhairav","instrument":"shehnai","artist":"Bismillah Khan","artistHi":"बिस्मिल्लाह ख़ाँ","id":"TXFTfHmnZoM","source":"Saregama Hindustani Classical","start":5},
+  {"k":"durga","instrument":"shehnai","artist":"Ali Ahmad Hussain","artistHi":"अली अहमद हुसैन","id":"eAKGcwB98zo","source":"Ahmad Abbas","start":0},
+  {"k":"hansadhwani","instrument":"shehnai","artist":"Ali Ahmad Hussain","artistHi":"अली अहमद हुसैन","id":"fXH4X6-OLAA","source":"Bengal Foundation","start":0},
+  {"k":"yaman","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"NAOvqERhus0","source":"Saregama Hindustani Classical","start":5},
+  {"k":"desh","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"NAOvqERhus0","source":"Saregama Hindustani Classical","start":809},
+  {"k":"komal_re_asavari","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"NAOvqERhus0","source":"Saregama Hindustani Classical","start":1239},
+  {"k":"lalit","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"NAOvqERhus0","source":"Saregama Hindustani Classical","start":2098},
+  {"k":"marwa","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"NAOvqERhus0","source":"Saregama Hindustani Classical","start":2785},
+  {"k":"pilu","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"NAOvqERhus0","source":"Saregama Hindustani Classical","start":2994},
+  {"k":"chandrakauns","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"NAOvqERhus0","source":"Saregama Hindustani Classical","start":3576},
+  {"k":"gujari_todi","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"NAOvqERhus0","source":"Saregama Hindustani Classical","start":3950},
+  {"k":"bhairavi","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"NAOvqERhus0","source":"Saregama Hindustani Classical","start":5121},
+  {"k":"gaud_sarang","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"rJGaC2E2rBM","source":"AIR Raagam","start":0},
+  {"k":"malkauns","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"jCvFcA8xunI","source":"AIR Raagam","start":0},
+  {"k":"jaunpuri","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"QPFfTbvOKUw","source":"Rahul Kant","start":0},
+  {"k":"kirwani","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"z_p6aA_3RE4","source":"Rahul Kant","start":0},
+  {"k":"saraswati","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"QeetL5TurPc","source":"Rahul Kant","start":0},
+  {"k":"shankara","instrument":"sarangi","artist":"Ram Narayan","artistHi":"राम नारायण","id":"kX_BFUzPst4","source":"Classical Music/ /Reference Recording","start":0},
+  {"k":"charukeshi","instrument":"sarangi","artist":"Sultan Khan","artistHi":"सुल्तान ख़ाँ","id":"Th8e6xxyg5E","source":"Rahul Kant","start":0},
+  {"k":"yaman","instrument":"sarangi","artist":"Sultan Khan","artistHi":"सुल्तान ख़ाँ","id":"pUYyw5YuD1k","source":"Rahul Kant","start":0},
+  {"k":"marwa","instrument":"sarangi","artist":"Sultan Khan","artistHi":"सुल्तान ख़ाँ","id":"pjUAejq3mkI","source":"Rahul Kant","start":0},
+  {"k":"darbari","instrument":"sarangi","artist":"Sabri Khan","artistHi":"साबरी ख़ाँ","id":"y0Bj3ZlzsH8","source":"Rahul Kant","start":0},
+  {"k":"jog","instrument":"sarangi","artist":"Sabri Khan","artistHi":"साबरी ख़ाँ","id":"WD-Qz0Jmvzo","source":"AIR Raagam","start":0},
+  {"k":"kedar","instrument":"sarangi","artist":"Sabri Khan","artistHi":"साबरी ख़ाँ","id":"NQhpe3usMxE","source":"Music Today","start":0},
+  {"k":"bhimpalasi","instrument":"sarangi","artist":"Momin Khan & Sabir Khan","artistHi":"मोमिन ख़ाँ और साबिर ख़ाँ","id":"16e_Yh-7aKc","source":"darbarfestival","start":0}
+]) (COLLECTION[k] ??= {videos:[]}).videos.push(video);
+function instrumentName(id) {
+  return {flute:Lab.tr('Flute','बाँसुरी'),shehnai:Lab.tr('Shehnai','शहनाई'),sarangi:Lab.tr('Sarangi','सारंगी'),sitar:Lab.tr('Sitar','सितार')}[id];
+}

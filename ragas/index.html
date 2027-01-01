@@ -21,7 +21,7 @@
 <body>
     <main class="container">
         <header class="page-header">
-            <a class="back-link" href="../index.html"><span class="back-arrow" aria-hidden="true">←</span> <span data-i18n="backLink">पोर्टफोलियो पर वापस</span></a>
+            <a class="back-link" href="../index.html" id="portfolio"><span class="back-arrow" aria-hidden="true">←</span> <span data-i18n="backLink">पोर्टफोलियो पर वापस</span></a>
             <div class="header-actions">
                 <button id="langToggle" class="lang-toggle" type="button">English</button>
                 <button id="themeToggle" class="lang-toggle theme-toggle" type="button" aria-label="Toggle colour theme">◐</button>
@@ -52,10 +52,26 @@
                     <input id="searchInput" class="search-input" type="search" autocomplete="off" aria-label="Search ragas">
                     <button class="filter-chip active" type="button" data-filter="all" data-i18n="filterAll"></button>
                     <button class="filter-chip" type="button" data-filter="videos" data-i18n="filterVideos"></button>
-                    <button class="filter-chip" type="button" data-filter="phrases" data-i18n="filterPhrases"></button>
+                    <button class="filter-chip" type="button" data-filter="saved" data-i18n="saved"></button>
+                    <button class="filter-chip" type="button" data-filter="parents" data-i18n="parents"></button>
                 </div>
+                <div class="toolbar" id="filters">
+                    <label><select id="thaat"></select></label>
+                    <label><select id="instrument"></select></label>
+                    <label><select id="time"></select></label>
+                    <button class="text-button" id="clearFilters" data-i18n="clear"></button>
+                </div>
+                <div id="parentHelp" hidden>
+                    <p class="drill-desc" data-i18n="parentHelp"></p>
+                    <a href="https://ragajunglism.org/ragas/thaat/" class="text-button" target="_blank" rel="noopener noreferrer">George Howlett · Thaat</a>
+                </div>
+
                 <p class="result-count" id="resultCount"></p>
                 <div id="ragaGrid" class="raga-grid"></div>
+                <div id="extras" hidden>
+                    <h2 class="part-title" data-i18n="additional"></h2>
+                    <div id="extraGrid" class="raga-grid"></div>
+                </div>
             </section>
 
             <section class="panel">
@@ -66,7 +82,10 @@
     </main>
 
     <script src="js/raga-data.js"></script>
+    <script src="js/guide-data.js"></script>
+    <script src="js/catalog.js"></script>
     <script src="js/i18n.js"></script>
+    <script src="js/lab.js"></script>
     <script src="js/collection.js"></script>
     <script src="js/raga-home.js"></script>
     <script>

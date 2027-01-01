@@ -1,4 +1,4 @@
-/* ट्यून्ड हारमोनियम: राग की श्रुतियों में या अपनी चुनी हुई श्रुतियों में बजाइए।
+/* हारमोनियम के अभ्यास के लिए स्वरों के अनुपात चुनें।
    raga-data.js (स्वर, राग, श्रुति-स्थान) और i18n.js के बाद चलता है।
 
    कुंजियों के दो रूप हैं, दोनों हारमोनियम की सफ़ेद-काली कुंजियाँ, और दोनों में हर सप्तक के सभी १२ स्वर:
@@ -11,8 +11,8 @@
 
     /* ---------- भाषा-पाठ ---------- */
     Object.assign(I18N.hi, {
-        hTitle: 'ट्यून्ड हारमोनियम', hSub: 'किसी राग की अपनी श्रुतियों में बजाइए, या हर स्वर की श्रुति खुद चुनिए',
-        hRagaNone: 'कोई नहीं (सभी कुंजियाँ)', hTuningEt: 'समान ट्यूनिंग (सामान्य हारमोनियम)', hTuningCustom: 'अपनी चुनी हुई',
+        hTitle: 'ट्यून्ड हारमोनियम', hSub: 'अभ्यास के लिए स्वर-मिलान चुनें या हर स्वर का अनुपात खुद तय करें।',
+        hRagaNone: 'कोई नहीं (सभी कुंजियाँ)', hTuningEt: '१२ समान अंतराल', hTuningCustom: 'अपनी चुनी हुई',
         hHighlight: 'चुने राग के स्वर उभारें', hSoundTitle: 'ध्वनि', hReedLow: 'निचली रीड (16′)', hReedMain: 'मुख्य रीड (8′)',
         hReedDetune: 'दूसरी रीड (8′, हल्की भिन्न)', hReedHigh: 'ऊपरी रीड (4′)', hBellows: 'धौंकनी का दबाव', hVolume: 'ध्वनि का स्तर',
         hDrone: 'ड्रोन', hDroneNote: 'ड्रोन का दूसरा स्वर', hKeysTitle: 'कुंजियाँ', hJump: 'सप्तक पर जाएँ',
@@ -23,15 +23,15 @@
         hNowEmpty: 'कोई कुंजी नहीं दबी। बजते स्वर और उनकी आवृत्ति यहाँ दिखेंगे।', hScrollLabel: 'कीबोर्ड खिसकाएँ',
         hHint: 'कंप्यूटर कीबोर्ड: A S D F G H J K L ; (सफ़ेद), W E T Y U O P (काली)। 1/2/3 दबाकर मंद्र/मध्य/तार सप्तक चुनें। Esc — सब बंद। तीनों सप्तक कीबोर्ड से एक साथ बजाने के लिए «तीन सप्तक एक साथ» चुनें।',
         hHintStack: 'कंप्यूटर कीबोर्ड, तीनों सप्तक एक साथ और सभी १२ स्वर: अंकों वाली पंक्ति (1 से =) = तार, Q वाली पंक्ति = मध्य, A वाली पंक्ति (Enter सहित) = मंद्र। हर पंक्ति में बाएँ से सा, रे (कोमल), रे, ग (कोमल), ग, म, म (तीव्र), प, ध (कोमल), ध, नि (कोमल), नि; Backspace = ऊपरी सा। अक्षर हर कुंजी पर छपे हैं। Esc — सब बंद।',
-        hTableTitle: 'हर स्वर की श्रुति चुनिए',
-        hTableIntro: 'हर स्वर के लिए उपलब्ध श्रुति-स्थान चुनें। «समान से अंतर» स्तंभ बताता है कि वह स्वर समान (१२ स्वर) ट्यूनिंग से कितने सेंट ऊपर या नीचे है; हारमोनियम की रीड ट्यून करवाते समय यही चाहिए। क्रमांक (#) इस परियोजना की २२ श्रुतियों की तालिका में स्थान है।',
+        hTableTitle: 'हर स्वर का स्थान',
+        hTableIntro: 'इस ऐप में स्वर-मिलान के लिए २२ विकल्प हैं। क्रमांक इस सूची का है। सेंट में अंतर १२ समान अंतराल वाले स्वर-मिलान से है।',
         hColSwara: 'स्वर', hColShruti: 'श्रुति (अनुपात · सेंट · क्रमांक)', hColRatio: 'अनुपात', hColCents: 'सेंट', hColEt: 'समान से अंतर (सेंट)', hColHz: 'आवृत्ति (मध्य, हर्ट्ज़)',
-        hEt: 'समान', hReset: 'मानक श्रुति पर लौटें', hCopy: 'ट्यूनिंग चार्ट कॉपी करें', hCopied: 'कॉपी हो गया',
+        hEt: 'समान', hReset: 'मूल अनुपात पर लौटें', hCopy: 'ट्यूनिंग चार्ट कॉपी करें', hCopied: 'कॉपी हो गया',
         hOctaveNow: 'कीबोर्ड का सप्तक'
     });
     Object.assign(I18N.en, {
-        hTitle: 'Tuned Harmonium', hSub: 'Play in a raga’s own shruti positions, or choose the shruti of every swara yourself',
-        hRagaNone: 'None (all keys)', hTuningEt: 'Equal temperament (like most harmoniums)', hTuningCustom: 'Custom (my choices)',
+        hTitle: 'Tuned Harmonium', hSub: 'Choose a practice tuning or set your own pitch ratios.',
+        hRagaNone: 'None (all keys)', hTuningEt: '12-tone equal temperament', hTuningCustom: 'Custom (my choices)',
         hHighlight: 'Highlight the raga’s swaras', hSoundTitle: 'Sound', hReedLow: 'Lower reed (16′)', hReedMain: 'Main reed (8′)',
         hReedDetune: 'Second reed (8′, slightly detuned)', hReedHigh: 'Upper reed (4′)', hBellows: 'Bellows pressure', hVolume: 'Volume',
         hDrone: 'Drone', hDroneNote: 'Second drone note', hKeysTitle: 'Keys', hJump: 'Jump to octave',
@@ -42,10 +42,10 @@
         hNowEmpty: 'No keys pressed. Sounding swaras and their frequencies will show here.', hScrollLabel: 'Scroll the keyboard',
         hHint: 'Computer keyboard: A S D F G H J K L ; (white), W E T Y U O P (black). Press 1/2/3 for the mandra/madhya/taar octave. Esc — stop all. To play all three octaves from the keyboard together, choose “Three octaves together”.',
         hHintStack: 'Computer keyboard, all three octaves and all 12 swaras at once: the number row (1 to =) plays taar, the Q row madhya, the A row (with Enter) mandra. Each row runs left to right through Sa, Re, Re, Ga, Ga, Ma, Ma, Pa, Dha, Dha, Ni, Ni (komal then shuddha; check the key itself). Backspace is the top Sa. The letters are printed on every key. Esc — stop all.',
-        hTableTitle: 'Choose the shruti of each swara',
-        hTableIntro: 'Pick the shruti position for each swara. The “vs equal” column shows how many cents above or below equal temperament it is; that is what a harmonium tuner needs when retuning the reeds. The number (#) is its place in this project’s 22-shruti table.',
+        hTableTitle: 'Pitch of each swara',
+        hTableIntro: 'The numbers refer to this app’s 22 pitch choices. The last two columns show the offset from twelve-tone equal temperament and the target frequency.',
         hColSwara: 'Swara', hColShruti: 'Shruti (ratio · cents · #)', hColRatio: 'Ratio', hColCents: 'Cents', hColEt: 'vs equal (cents)', hColHz: 'Frequency (madhya, Hz)',
-        hEt: 'Equal', hReset: 'Back to standard shruti', hCopy: 'Copy tuning chart', hCopied: 'Copied',
+        hEt: 'Equal', hReset: 'Restore base ratios', hCopy: 'Copy tuning chart', hCopied: 'Copied',
         hOctaveNow: 'Keyboard octave'
     });
 
@@ -120,7 +120,7 @@
     function swaraLabel(swara) {
         const ati = isAti(swara, state.ratios[swara.id]);
         if (swara.id === 'S' || swara.id === 'P') return sym(swara);
-        return `${sym(swara)} (${detailText(ati ? 'अति कोमल' : swara.detail)})`;
+        return `${sym(swara)} (${detailText(ati ? 'नीचा कोमल' : swara.detail)})`;
     }
     function isAti(swara, ratio) { return swara.ati !== undefined && approx(ratio, swara.ati); }
 
@@ -222,7 +222,7 @@
         box.innerHTML = down.map(index => {
             const info = keyInfo(index);
             const freq = baseFreq() * state.ratios[info.id] * info.mult;
-            return `<span class="np-chip"><span class="${ntClass(info)}">${esc(sym(info.swara))}</span><small>${esc(num(freq.toFixed(1)))} ${esc(t('hz'))}</small></span>`;
+            return `<span class="np-chip"><span class="${ntClass(info)}">${swaraHTML(info.swara)}</span><small>${esc(num(freq.toFixed(1)))} ${esc(t('hz'))}</small></span>`;
         }).join('');
     }
 
@@ -386,7 +386,7 @@
                 el.classList.toggle('dim', outside && state.highlight);          // राग से बाहर: हल्की, पर बजती हैं
                 el.classList.toggle('locked', outside && state.lock);            // «बंद रखें» चालू हो तो बिलकुल नहीं बजतीं
                 el.classList.toggle('in-raga', Boolean(raga) && !outside);
-                el.querySelector('.klabel').textContent = sym(info.swara);
+                el.querySelector('.klabel').innerHTML = swaraHTML(info.swara);
                 el.title = title;
                 el.setAttribute('aria-label', `${octaveWord(['mandra', 'madhya', 'taar'][Math.min(info.octave, 2)])} ${swaraLabel(info.swara)}`);
             });
@@ -484,7 +484,7 @@
         const rows = IDS.map(id => {
             const swara = swaraById(id);
             const cells = rowCells(id);
-            return `<tr data-id="${id}"><th scope="row">${esc(swaraLabel(swara))}</th>`
+            return `<tr data-id="${id}"><th scope="row">${swaraHTML(swara)}${esc(swaraLabel(swara).slice(sym(swara).length))}</th>`
                 + `<td><select class="shruti-select" data-id="${id}" aria-label="${esc(swaraLabel(swara))}">${optionsFor(id)}</select></td>`
                 + `<td class="c-ratio">${esc(cells.ratio)}</td><td class="c-cents">${cells.cents}</td>`
                 + `<td class="c-diff">${cells.diff}</td><td class="c-hz">${cells.hz}</td></tr>`;
@@ -511,7 +511,7 @@
             const ratio = state.ratios[id];
             const cents = centsOf(ratio);
             const diff = cents - SEMI[id] * 100;
-            const label = (id === 'S' || id === 'P') ? ROMAN[id] : `${ROMAN[id]} (${DETAIL_EN[isAti(swara, ratio) ? 'अति कोमल' : swara.detail]})`;
+            const label = (id === 'S' || id === 'P') ? ROMAN[id] : `${ROMAN[id]} (${DETAIL_EN[isAti(swara, ratio) ? 'नीचा कोमल' : swara.detail]})`;
             lines.push(`${label} | ${shrutiPos(ratio) ? ratioText(ratio).replace(/[०-९]/g, d => '०१२३४५६७८९'.indexOf(d)) : ratio.toFixed(5)} | ${cents.toFixed(1)} | ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} | ${(baseFreq() * ratio).toFixed(2)}`);
         });
         return lines.join('\n');
@@ -530,7 +530,7 @@
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem(STORAGE) || '{}') || {}; } catch (error) { saved = {}; }
         if (SCALES[saved.scaleIndex]) state.scaleIndex = saved.scaleIndex;
-        if (saved.raga === 'none' || (RAGAS[saved.raga] && saved.raga !== 'all')) state.raga = saved.raga;
+        if (saved.raga === 'none' || (Object.hasOwn(RAGAS,saved.raga) && saved.raga !== 'all')) state.raga = saved.raga;
         if (['raga', 'standard', 'et', 'custom'].includes(saved.tuning)) state.tuning = saved.tuning;
         if (saved.custom && typeof saved.custom === 'object') state.custom = saved.custom;
         if (typeof saved.highlight === 'boolean') state.highlight = saved.highlight;
@@ -543,7 +543,10 @@
         const savedLayout = saved.layout === 'swara' ? 'stack' : saved.layout;
         state.layout = (savedLayout === 'piano' || savedLayout === 'stack') ? savedLayout : (isNarrow() ? 'stack' : 'piano');
         const forced = new URLSearchParams(location.search).get('r');
-        if (forced && RAGAS[forced] && forced !== 'all') { state.raga = forced; if (state.tuning !== 'custom') state.tuning = 'raga'; }
+        if (forced && Object.hasOwn(RAGAS,forced) && forced !== 'all') { state.raga = forced; if (state.tuning !== 'custom') state.tuning = 'raga'; }
+        const params=new URLSearchParams(location.search);
+        if(/^(?:[0-9]|1[01])$/.test(params.get('sa')))state.scaleIndex=Number(params.get('sa'));
+        if(['raga','standard'].includes(params.get('tune')))state.tuning=params.get('tune');
         if (state.tuning === 'custom' && !state.custom) state.tuning = 'standard';
     }
 
@@ -586,6 +589,7 @@
     function startDroneIfOn() { if (state.drone) startDrone(); }
 
     function setTuning(mode) {
+        releaseWhere(()=>true);
         state.tuning = mode;
         byId('tuningSelect').value = mode;
         saveState();
@@ -593,8 +597,9 @@
     }
 
     function wire() {
-        byId('scaleSelect').addEventListener('change', e => { state.scaleIndex = Number(e.target.value); saveState(); renderTable(); updateNowPlaying(); startDroneIfOn(); });
+        byId('scaleSelect').addEventListener('change', e => { releaseWhere(()=>true); state.scaleIndex = Number(e.target.value); saveState(); renderTable(); updateNowPlaying(); startDroneIfOn(); });
         byId('ragaSelect').addEventListener('change', e => {
+            releaseWhere(()=>true);
             state.raga = e.target.value;
             saveState();
             refreshAll();
@@ -635,6 +640,7 @@
             const value = select.value === 'et' ? Math.pow(2, SEMI[id] / 12) : parseFloat(select.value);
             if (state.tuning !== 'custom') { state.custom = Object.assign({}, state.ratios); state.tuning = 'custom'; byId('tuningSelect').value = 'custom'; }
             state.custom[id] = value;
+            releaseWhere(()=>true);
             state.ratios[id] = value;
             saveState();
             updateKeyboard();

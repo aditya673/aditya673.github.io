@@ -1,6 +1,6 @@
-/* राग-डेटा / Raga data: स्वर, श्रुति-स्थान और आरोह-अवरोह।
-   नया राग जोड़ने के लिए RAGAS, RAGA_EN (और चाहें तो PHRASES) में एक-एक पंक्ति जोड़ें। */
-// आधार स्वर: मध्य सप्तक के पश्चिमी पिचों के समतुल्य नाम देवनागरी में।
+// Static practice data. S R G m P D N are natural, r g d n lowered, M raised.
+// ATI stores optional lower ratio choices. No ratio is a compulsory pitch for any raga.
+// The fields "notes" and "tuning" drive both instruments and the exercises.
 const SCALES = [
     { name: 'सी', freq: 261.63 },
     { name: 'सी तीव्र / डी कोमल', freq: 277.18 },
@@ -16,14 +16,8 @@ const SCALES = [
     { name: 'बी', freq: 493.88 }
 ];
 
-// अति कोमल श्रुति-स्थान (पाइथागोरीय अनुपात), सामान्य कोमल स्वर से कुछ नीचे:
-//   रे १६/१५ (११२ सेंट) → २५६/२४३ (९० सेंट)
-//   ग ६/५ (३१६ सेंट)   → ३२/२७ (२९४ सेंट)
-//   ध ८/५ (८१४ सेंट)   → १२८/८१ (७९२ सेंट)
-//   नि ९/५ (१०१८ सेंट) → १६/९ (९९६ सेंट)
 const ATI = { r: 256/243, g: 32/27, d: 128/81, n: 16/9 };
 
-// बारह स्वर और उनके सामान्य (शुद्ध अंतराल) अनुपात। `ati` वह अति कोमल अनुपात है जो किसी राग में लग सकता है।
 const SWARAS = [
     { id: 'S', symbol: 'सा', name: 'सा',        detail: 'षड्ज',  ratio: 1,     isShuddha: true },
     { id: 'r', symbol: 'रे', name: 'रे (कोमल)',  detail: 'कोमल',  ratio: 16/15, isShuddha: false, ati: ATI.r },
@@ -39,10 +33,7 @@ const SWARAS = [
     { id: 'N', symbol: 'नि', name: 'नि (शुद्ध)', detail: 'शुद्ध', ratio: 15/8,  isShuddha: true }
 ];
 
-/* राग: `notes` में प्रयुक्त स्वर, `tuning` में उस राग के विशिष्ट श्रुति-स्थान (स्वर → अनुपात),
-   `andolan` में वे स्वर जिन पर आंदोलन (धीमा कंपन) लगता है, और `note` में अतिरिक्त टिप्पणी।
-   जिन रागों में `tuning` नहीं है, उनमें सामान्य अनुपात ही लगते हैं।
-   श्रुति-स्थान परंपरा और घराने के अनुसार थोड़े बदलते हैं; किसी राग को बदलना हो तो केवल उसकी `tuning` पंक्ति बदलें। */
+
 const RAGAS = {
     'abhogi':            { name: 'अभोगी', notes: ['S','R','g','m','D'] },
     'ahir_bhairav':      { name: 'अहीर भैरव', notes: ['S','r','G','m','P','D','n'], tuning: { r: ATI.r } },
@@ -62,8 +53,8 @@ const RAGAS = {
     'brindavani_sarang': { name: 'वृन्दावनी सारंग', notes: ['S','R','m','P','n','N'] },
     'charukeshi':        { name: 'चारुकेशी', notes: ['S','R','G','m','P','d','n'] },
     'darbari':           { name: 'दरबारी कान्हड़ा', notes: ['S','R','g','m','P','d','n'], tuning: { g: ATI.g, d: ATI.d }, andolan: ['g','d'],
-                           note: 'ग और ध पर आंदोलन (धीमा कंपन) भी लगाया गया है, जो इस राग की पहचान है।',
-                           noteEn: 'Ga and Dha also carry andolan (a slow oscillation), a hallmark of this raga.' },
+                           note: 'इस विकल्प में ग और ध के आंदोलन का सरल ध्वनि-संकेत सुनाई देता है।',
+                           noteEn: 'The preset adds a simplified oscillation on komal Ga and Dha to suggest andolan.' },
     'desh':              { name: 'देश', notes: ['S','R','G','m','P','D','n','N'] },
     'durga':             { name: 'दुर्गा', notes: ['S','R','m','P','D'], tuning: { D: 27/16 },
                            note: 'ध को २७/१६ पर रखा गया है, जिससे रे (९/८) के साथ शुद्ध पंचम-संवाद बनता है।',
@@ -72,7 +63,7 @@ const RAGAS = {
     'hameer':            { name: 'हमीर', notes: ['S','R','G','m','M','P','D','N'] },
     'hindol':            { name: 'हिंडोल', notes: ['S','G','M','D','N'] },
     'jaunpuri':          { name: 'जौनपुरी', notes: ['S','R','g','m','P','d','n'] },
-    'jog':               { name: 'जोग', notes: ['S','g','G','m','P','n','N'] },
+    'jog':               { name: 'जोग', notes: ['S','g','G','m','P','n'] },
     'kafi':              { name: 'काफी', notes: ['S','R','g','m','P','D','n'] },
     'kedar':             { name: 'केदार', notes: ['S','R','G','m','M','P','D','N'] },
     'khamaj':            { name: 'खमाज', notes: ['S','R','G','m','P','D','n','N'] },
@@ -98,7 +89,7 @@ const RAGAS = {
     'hansadhwani':       { name: 'हंसध्वनि', notes: ['S','R','G','P','N'] },
     'kalavati':          { name: 'कलावती', notes: ['S','G','P','D','n'] },
     'kirwani':           { name: 'किरवानी', notes: ['S','R','g','m','P','d','N'] },
-    'nat_bhairav':       { name: 'नट भैरव', notes: ['S','R','g','m','P','d','N'] },
+    'nat_bhairav':       { name: 'नट भैरव', notes: ['S','R','G','m','P','d','N'] },
     'vibhas':            { name: 'विभास', notes: ['S','r','G','P','d'] },
     'jaijaiwanti':       { name: 'जयजयवंती', notes: ['S','R','g','G','m','P','D','n','N'] },
     'puriya':            { name: 'पूरिया', notes: ['S','r','G','M','D','N'], tuning: { r: ATI.r } },
@@ -110,45 +101,8 @@ const RAGAS = {
     'all':               { name: 'सभी बारह स्वर', notes: ['S','r','R','g','G','m','M','P','d','D','n','N'] }
 };
 
-/* आरोह-अवरोह (भातखंडे परंपरा की सामान्य रूपरेखा)।
-   संकेत: सा रे ग म प ध नि स्वर-अक्षर (कोमल: r g d n, तीव्र म: M, शुद्ध म: m); पहले बिंदु = मंद्र (.N), बाद में उद्धरण = तार (S')।
-   जिन रागों की प्रविष्टि यहाँ नहीं है, उनके लिए केवल स्वर क्रम से बजेगा। नया राग जोड़ने या बदलने के लिए एक पंक्ति लिखें। */
-const PHRASES = {
-    abhogi:            ["S R g m D S'",            "S' D m g R S"],
-    ahir_bhairav:      ["S r G m P D n S'",        "S' n D P m G r S"],
-    asavari:           ["S R m P d S'",            "S' n d P m g R S"],
-    bhairav:           ["S r G m P d N S'",        "S' N d P m G r S"],
-    bhairavi:          ["S r g m P d n S'",        "S' n d P m g r S"],
-    bhoopali:          ["S R G P D S'",            "S' D P G R S"],
-    bilawal:           ["S R G m P D N S'",        "S' N D P m G R S"],
-    brindavani_sarang: ["S R m P N S'",            "S' n P m R S"],
-    charukeshi:        ["S R G m P d n S'",        "S' n d P m G R S"],
-    darbari:           ["S R g m P d n S'",        "S' d n P m P g m R S"],
-    desh:              ["S R m P N S'",            "S' n D P D m G R G S"],
-    durga:             ["S R m P D S'",            "S' D P m R S"],
-    hindol:            ["S G M D N S'",            "S' N D M G S"],
-    jaunpuri:          ["S R m P d n S'",          "S' n d P m g R S"],
-    kafi:              ["S R g m P D n S'",        "S' n D P m g R S"],
-    khamaj:            ["S G m P D N S'",          "S' n D P m G R S"],
-    madhuvanti:        [".N S g M P N S'",         "S' N D P M g R S"],
-    malkauns:          ["S g m d n S'",            "S' n d m g S"],
-    megh:              ["S R m P n S'",            "S' n P m R S"],
-    todi:              ["S r g M P d N S'",        "S' N d P M g r S"],
-    yaman:             [".N R G M P D N S'",       "S' N D P M G R S"],
-    bairagi_bhairav:   ["S r m P n S'",            "S' n P m r S"],
-    chandrakauns:      ["S g m d N S'",            "S' N d m g S"],
-    gunkali:           ["S r m P d S'",            "S' d P m r S"],
-    bhupal_todi:       ["S r g P d S'",            "S' d P g r S"],
-    shivranjani:       ["S R g P D S'",            "S' D P g R S"],
-    hansadhwani:       ["S R G P N S'",            "S' N P G R S"],
-    kalavati:          ["S G P D n S'",            "S' n D P G S"],
-    kirwani:           ["S R g m P d N S'",        "S' N d P m g R S"],
-    vibhas:            ["S r G P d S'",            "S' d P G r S"]
-};
-
-
 const ROMAN = { S: 'Sa', r: 'Re', R: 'Re', g: 'Ga', G: 'Ga', m: 'Ma', M: 'Ma', P: 'Pa', d: 'Dha', D: 'Dha', n: 'Ni', N: 'Ni' };
-const DETAIL_EN = { 'षड्ज': 'Shadja', 'कोमल': 'komal', 'शुद्ध': 'shuddha', 'तीव्र': 'tivra', 'पंचम': 'Pancham', 'अति कोमल': 'ati-komal' };
+const DETAIL_EN = { 'षड्ज': 'Shadja', 'कोमल': 'komal', 'शुद्ध': 'shuddha', 'तीव्र': 'tivra', 'पंचम': 'Pancham', 'नीचा कोमल': 'lowered komal' };
 const SCALE_EN = ['C', 'C♯ / D♭', 'D', 'D♯ / E♭', 'E', 'F', 'F♯ / G♭', 'G', 'G♯ / A♭', 'A', 'A♯ / B♭', 'B'];
 const RAGA_EN = {
     abhogi: 'Abhogi', ahir_bhairav: 'Ahir Bhairav', alhaiya_bilawal: 'Alhaiya Bilawal', asavari: 'Asavari', bageshri: 'Bageshri',
@@ -162,4 +116,66 @@ const RAGA_EN = {
     vibhas: 'Vibhas', jaijaiwanti: 'Jaijaiwanti', puriya: 'Puriya', puriya_dhanashree: 'Puriya Dhanashree', lalit: 'Lalit',
     kamod: 'Kamod', maru_bihag: 'Maru Bihag', miyan_malhar: 'Miyan ki Malhar',
     all: 'All twelve swaras'
+};
+
+// Short teaching outlines. Leading . = lower octave, trailing ' = upper octave.
+// The references for each choice are keyed by the same ID in guide-data.js.
+const PHRASES = {
+    abhogi: ["S R g m D S'","S' D m g R S"],
+    ahir_bhairav: ["S r G m P D n S'","S' n D P m G r S"],
+    alhaiya_bilawal: ["S R G P D N S'","S' N D P D n D P m G R S"],
+    asavari: ["S R m P d S'","S' n d P m g R S"],
+    bageshri: ["S R g m D n S'","S' n D m P D m g R S"],
+    bahar: ["S R S m P m g m D N S'","S' n P m g m R S .N S"],
+    basant: ["S G M d N S'","S' N d P M G M N d M G r S"],
+    bhairav: ["S r G m P d N S'","S' N d P m G r S"],
+    bhairavi: ["S r g m P d n S'","S' n d P m g r S"],
+    bhimpalasi: [".n S g m P n S'","S' n D P m g R S"],
+    bhoopali: ["S R G P D S'","S' D P G R S"],
+    bihag: ["S G m P N S'","S' N D P M G m G R S"],
+    bilawal: ["S R G P D N S'","S' N D P D G m R G P m G R S"],
+    brindavani_sarang: ["S R m P N S'","S' n P m R S"],
+    charukeshi: ["S R G m P d n S'","S' n d P m G R S"],
+    darbari: ["S R g m P d n S'","S' d n P m P g m R S"],
+    desh: ["S R m P N S'","S' n D P D m G R G .N S"],
+    durga: ["S R m P D S'","S' D P D m R S .D S"],
+    gorakh_kalyan: ["S R m D S'","S' n D m R S"],
+    hameer: ["S G m D N D S'","S' N D P M P D P G m P G m R S"],
+    hindol: ["S G M D N D S'","S' N D M G M G S"],
+    jaunpuri: ["S R m P d n S'","S' n d P m g R S"],
+    jog: ["S G m P n S'","S' n P m g S"],
+    kafi: ["S R g m P D n S'","S' n D P m g R S"],
+    kedar: ["S m P D N S'","S' N D P M P D P m m R S"],
+    khamaj: ["S G m P D N S'","S' n D P m G R G S"],
+    madhuvanti: [".N S g M P N S'","S' N D P M g M g R S"],
+    malkauns: ["S g m d n S'","S' n d m g S"],
+    marwa: ["S .D .N r G M D N S'","S' N D M G r S"],
+    megh: ["S R m P n S'","S' n P m R S"],
+    multani: [".N S g M P N S'","S' N d P M g r S"],
+    patdeep: [".N S g m P N S'","S' N D P m g R S"],
+    purvi: ["S r G M P d N S'","S' N d P M G m G r S"],
+    shankara: ["S G P N D S'","S' N P G P D P G P R G R S"],
+    shree: ["S r M P N S'","S' r' N d P M P d M G r S"],
+    shuddha_kalyan: ["S R G P D S'","S' N D P M G R S"],
+    sohini: ["S G M D N S'","S' N D N D M G r S"],
+    tilak_kamod: [".P .N S R G S S R m P N S'","S' P D m G S R G S .N .P .N S R G S"],
+    todi: ["S r g M P d N S'","S' N d P M g r S"],
+    yaman: [".N R G M P D N S'","S' N D P M G R S"],
+    bairagi_bhairav: ["S r m P n S'","S' n P m r S"],
+    chandrakauns: ["S g m d N S'","S' N d m g m g S"],
+    gunkali: ["S r m P d S'","S' d P m r r S"],
+    bhupal_todi: ["S r g P d S'","S' d P g r S"],
+    shivranjani: ["S R g P D S'","S' D P g R S"],
+    hansadhwani: ["S R G P N S'","S' N P G R S"],
+    kalavati: ["S G P D n S'","S' n D P G P G S"],
+    kirwani: ["S R g m P d N S'","S' N d P m g R S"],
+    nat_bhairav: ["S R G m P d N S'","S' N d P m G R S"],
+    vibhas: ["S r G P d S'","S' d P G r S"],
+    jaijaiwanti: ["S .D .n R R g R S G m P m G R R m P N S'","S' n D P m G R g R S"],
+    puriya: [".N r G M D N S'","S' N D M G M D G M G r S"],
+    puriya_dhanashree: [".N r S .N r G M P M d N S'","S' N d P M G M r G r S"],
+    lalit: [".N r G M d N S'","S' N d M d M m G M G r S"],
+    kamod: ["S R P G m R S m R P D N S'","S' N D P M P D P G m P G m R S"],
+    maru_bihag: ["S G M P N S'","S' N D P M G M G R S"],
+    miyan_malhar: [".N S m R P g m R S m R P n D N S'","S' n D n P m P g g m R S"]
 };
