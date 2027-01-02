@@ -1,13 +1,13 @@
 # Raga Lab review
 
-The review covers 85 Hindustani raga entries, 170 melodic outlines, 80 listening links and the pitch calculations. The twelve-note option is a general exercise and is excluded from the raga count.
+The review covers 85 Hindustani raga entries, 170 melodic outlines, 473 listening entries and the pitch calculations. The twelve-note option is a general exercise and is excluded from the raga count.
 
 ## What changed
 
 - **Nat Bhairav** now has shuddha Ga. Komal Dha is its only altered degree. The earlier inventory duplicated Kirwani. The display, exercises and harmonium use the corrected entry.
 - **Jog** now uses komal Ni with both Ga forms. [Tanarang](https://tanarang.com/raag-jog/) gives this form. [Howlett](https://ragajunglism.org/ragas/jog/) documents earlier use of both Ni forms and a different account of the vadi. Both Ni forms in the upload could describe an older version. The trainer follows the single-Ni form.
 - **Ahir Bhairav** now has a listening cue about Re and Ni. Its morning association is retained. The previous wording suggested a single settled account of its parentage. The [raga index](https://ragajunglism.org/ragas/ahir-bhairav/) discusses similarities in the two halves of the octave, and [Tanarang](https://tanarang.com/raag-aheer-bhairav/) supplies the classification used here.
-- **Aaroh and avaroh** now accompany every entry. The lines are short study outlines. Several stop at the first complete return to Sa and leave out optional cadences. Articulation, note duration, slides and oscillation are simplified. The next-note drill grades a generated alankaar. The final swara must complete the repeated group in the correct octave. Randomised exercises test membership of the selected pitch set and do not model a raga's full melodic grammar.
+- **Aaroh and avaroh** now accompany every entry. The lines are short study outlines. Several stop at the first complete return to Sa and leave out optional cadences. The flute uses simplified articulation and short slides between connected notes. Sustained notes stay fixed. The next-note drill grades a generated alankaar. The final swara must complete the repeated group in the correct octave. Randomised exercises test membership of the selected pitch set and do not model a raga's full melodic grammar.
 - **Trainer** was truncated in the upload. The lower-octave controls, reference table, script imports and closing markup were reconstructed using the matching controls on the individual raga page.
 
 ## Where sources differ
@@ -32,7 +32,7 @@ The first reference in each row supplies the main teaching convention, including
 
 ## Tuning
 
-The supplied ratios are retained as playback options. No claim is made that a single fraction fixes a swara in every rendition. See Suvarnalata Rao and Preeti Rao, [An Overview of Hindustani Music in the Context of Computational Musicology](https://doi.org/10.1080/09298215.2013.831109), §3.2. The 22 choices on the harmonium are numbered within this app. The practice preset includes a simplified oscillation in Darbari.
+The supplied ratios are retained as playback options. No claim is made that a single fraction fixes a swara in every rendition. See Suvarnalata Rao and Preeti Rao, [An Overview of Hindustani Music in the Context of Computational Musicology](https://doi.org/10.1080/09298215.2013.831109), §3.2. The 22 choices on the harmonium are numbered within this app. In Darbari the practice flute holds komal Ga and Dha steady. Listen to a performance for andolan.
 
 The reference frequency choices match twelve-tone equal temperament based on A4 at 440 Hz to the displayed precision. Swara frequencies then depend on the selected ratios and octave. The chart uses 1200 × log₂(ratio) cents from Sa. The two pure-fifth examples check out. For Bhoopali, (5/3) ÷ (10/9) = 3/2. For Durga, (27/16) ÷ (9/8) = 3/2. The fraction formatter now displays 256/243 and 729/512 in full.
 
@@ -40,7 +40,7 @@ The reference frequency choices match twelve-tone equal temperament based on A4 
 
 - [Anustup Bhattacharyya’s own listing](https://homepages.iitb.ac.in/~bhattacharyya/) identifies the Ahir Bhairav sitar performance with Raj Bhadra. The original YouTube ID is retained. The accessible listing did not independently expose its ID.
 - The Jog link and Pt. Hariprasad Chaurasia attribution appear together in [Raga Web Links, page 9](https://rangayyan.ca/WebsiteMusic/RagaWebLinks.pdf#page=9).
-- The [listening index](LISTENING.md) includes the two original links and 78 additions. Credits, raga names and start times follow the published listings. The recordings were not auditioned, and availability can change. Several links open different tracks in the same compilation. No audio is packaged.
+- The [original index](LISTENING.md) includes 80 entries. The [channel index](Raga-Lab-Performances.md) adds 393 new entries and includes five that were already catalogued. Credits, raga names and start times follow the published listings. The recordings were not auditioned, and availability can change. Several links open different tracks in the same compilation. No audio is packaged.
 
 ## Entry-by-entry references
 

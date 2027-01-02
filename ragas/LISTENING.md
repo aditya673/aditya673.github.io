@@ -1,6 +1,8 @@
-# Listening index
+# Original listening index
 
-80 listening links across 48 ragas and 49 videos. Each link opens the listed track on YouTube. Credits and times follow the channel listings or the original credit references. They have not been verified by ear.
+See [Komal Nishad and AIR Raagam](Raga-Lab-Performances.md) for the expanded collection. Five of the entries below appear in both indexes. Together the indexes cover 473 listings in 428 videos.
+
+This original set includes 80 listening links across 48 ragas and 49 videos. Each link opens the listed track on YouTube. Credits and times follow the channel listings or the original credit references. They have not been verified by ear.
 
 ## Flute
 

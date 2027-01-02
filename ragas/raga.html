@@ -37,7 +37,12 @@
         <div class="app-layout">
             <section class="panel" id="listenSection">
                 <h2 class="section-title" data-i18n="secListen">सुनिए</h2>
+                <div class="toolbar" id="listenFilters">
+                    <label><select id="listenChannel"></select></label>
+                    <label><select id="listenInstrument"></select></label>
+                </div>
                 <div id="videoList" class="video-list"></div>
+                <button type="button" hidden class="text-button" id="moreVideos" aria-controls="videoList"></button>
                 <div id="listenNotes" class="listen-notes"></div>
             </section>
 
@@ -238,6 +243,7 @@
     <script src="js/i18n.js"></script>
     <script src="js/lab.js"></script>
     <script src="js/collection.js"></script>
+    <script src="js/bansuri.js"></script>
     <script src="js/swara-app.js"></script>
     <script src="js/alankaar.js"></script>
     <script src="js/raga-page.js"></script>
