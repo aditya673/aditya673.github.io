@@ -18,7 +18,7 @@ const STORAGE_KEY = 'swarAbhyasSettings.v2' + (window.LOCKED_RAGA ? '.raga' : ''
 
 let lastFeedback = { key: 'msgStart', type: '', params: null };
 /* अनुप्रयोग की स्थिति */
-const sounding = new Set(), drones = new Set();
+const drones = new Set();
 let playTimers = [];
 function trackNodes(nodes, pool, end) {
     for(const node of nodes) {
@@ -34,7 +34,7 @@ function silence(pool) {
 function stopSequence() {
     playTimers.forEach(id=>clearTimeout(id));
     playTimers=[];
-    silence(sounding);
+    releaseFlute();
     state.isPlaying=false;
     clearPhraseHighlight();
     document.querySelectorAll('.playing').forEach(el=>el.classList.remove('playing'));
@@ -51,9 +51,8 @@ function retuneDrone() {
 let audioCtx = null;
 let fluteMasterGain = null;
 let tanpuraMasterGain = null;
-let fluteWave = null;
+let fluteVoice = null;
 let fluteBus = null;
-let breathBuffer = null;
 let baseFreq = SCALES[1].freq;
 
 const state = {
@@ -143,11 +142,6 @@ function centsText(ratio) {
     return `${num(Math.round(centsOf(ratio)))} ${t('cents')}`;
 }
 
-function hasAndolan(swara) {
-    const raga = RAGAS[state.raga];
-    return state.tuning === 'raga' && Array.isArray(raga.andolan) && raga.andolan.includes(swara.id);
-}
-
 /* ध्वनि निर्माण */
 function initAudio() {
     if (!audioCtx) {
@@ -161,146 +155,94 @@ function initAudio() {
         tanpuraMasterGain.gain.value = els.tanpuraVolSlider.value;
         tanpuraMasterGain.connect(audioCtx.destination);
 
-        // बाँसुरी जैसी कोमल तरंग: मूल स्वर प्रबल, ऊँचे हार्मोनिक हल्के।
-        fluteWave = audioCtx.createPeriodicWave(
-            new Float32Array([0, 0, 0, 0, 0, 0]),
-            new Float32Array([0, 1, 0.22, 0.1, 0.04, 0.02])
-        );
-
-        // फूँक की हल्की सरसराहट के लिए दोहराया जाने वाला शोर।
-        breathBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
-        const breathData = breathBuffer.getChannelData(0);
-        for (let i = 0; i < breathData.length; i++) breathData[i] = Math.random() * 2 - 1;
-
-        // बाँसुरी → (सीधी ध्वनि + हल्की गूँज) → मास्टर वॉल्यूम।
         fluteBus = audioCtx.createGain();
-        const dry = audioCtx.createGain();
-        const wet = audioCtx.createGain();
+        fluteBus.connect(fluteMasterGain);
         const reverb = audioCtx.createConvolver();
-        reverb.buffer = buildImpulse(1.5, 2.8);
-        dry.gain.value = 0.85;
-        wet.gain.value = 0.22;
-        fluteBus.connect(dry);
-        dry.connect(fluteMasterGain);
+        const rate = audioCtx.sampleRate;
+        const impulse = audioCtx.createBuffer(2, Math.round(rate * .72), rate);
+        for (let c = 0; c < 2; ++c) Bansuri.room(impulse.getChannelData(c), rate, c);
+        reverb.normalize = false;
+        reverb.buffer = impulse;
         fluteBus.connect(reverb);
-        reverb.connect(wet);
-        wet.connect(fluteMasterGain);
+        reverb.connect(fluteMasterGain);
     }
     if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
-// कक्ष जैसी हल्की गूँज के लिए कृत्रिम आवेग-प्रतिक्रिया।
-function buildImpulse(seconds, decay) {
-    const length = Math.floor(audioCtx.sampleRate * seconds);
-    const impulse = audioCtx.createBuffer(2, length, audioCtx.sampleRate);
-    for (let channel = 0; channel < 2; channel++) {
-        const data = impulse.getChannelData(channel);
-        for (let i = 0; i < length; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+// One flute at a time, independent of the tanpura. A fast fade avoids a click
+// when the player taps a second swara or cancels a phrase midway through.
+function releaseFlute() {
+    const old = fluteVoice;
+    if (!old) return;
+    fluteVoice = null;
+    clearTimeout(old.renderTimer);
+    const now = audioCtx.currentTime;
+    old.level.gain.setValueAtTime(1, now);
+    old.level.gain.linearRampToValueAtTime(0, now + .012);
+    for (const source of old.sources) source.stop(now + .013);
+}
+
+function soundFlute(items, duration, gap, link, onNote, onDone) {
+    releaseFlute();
+    const ctx = audioCtx, rate = ctx.sampleRate;
+    const count = Math.round(rate * (duration + gap));
+    const beat = count / rate;
+    const flute = Bansuri.create(rate);
+    const notes = items.map(({swara, mult}) => swara ? {
+        hz: baseFreq * effectiveRatio(swara) * mult
+    } : null);
+    const voice = {level:ctx.createGain(), sources:new Set(), renderTimer:null};
+    fluteVoice = voice;
+    voice.level.connect(fluteBus);
+    let origin = 0;
+    // Queue one beat per task so long, slow outlines start promptly on phones.
+    // Every buffer starts on the same sample clock, including silent beats.
+    function queue(i) {
+        if (fluteVoice !== voice) return;
+        const buffer = ctx.createBuffer(1, count, rate);
+        flute.step(buffer.getChannelData(0), notes[i], notes[i+1], duration, link);
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(voice.level);
+        voice.sources.add(source);
+        if (!i) origin = ctx.currentTime + .016;
+        const at = origin + i * beat;
+        source.onended = () => {
+            voice.sources.delete(source);
+            source.disconnect();
+            if (!voice.sources.size && (fluteVoice !== voice || i === notes.length - 1))
+                voice.level.disconnect();
+            if (i === notes.length - 1 && fluteVoice === voice) {
+                fluteVoice = null;
+                if (onDone) onDone();
+            }
+        };
+        source.start(at);
+        if (onNote && notes[i]) {
+            const highlight = () => {
+                if (fluteVoice !== voice) return;
+                const remaining = at - ctx.currentTime;
+                if (remaining > .008) playTimers.push(setTimeout(highlight, Math.max(10, remaining * 1000)));
+                else if (remaining > -beat) onNote(i);
+            };
+            playTimers.push(setTimeout(highlight, Math.max(0, (at - ctx.currentTime) * 1000)));
         }
+        if (i + 1 < notes.length) voice.renderTimer = setTimeout(() => queue(i + 1), 0);
     }
-    return impulse;
+    queue(0);
 }
 
-function playFluteNote(swara, saptakMult, timeOffset, duration = 0.8) {
-    const freq = baseFreq * effectiveRatio(swara) * saptakMult;
-    const t0 = audioCtx.currentTime + timeOffset;
-    const end = t0 + duration;
-    const andolan = hasAndolan(swara);
-
-    // स्वर: आरम्भ में पल भर का हल्का उठान, फिर स्थिर।
-    const osc = audioCtx.createOscillator();
-    osc.setPeriodicWave(fluteWave);
-    osc.frequency.setValueAtTime(freq * 0.985, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.07);
-
-    // कंपन (सेंट में): देर से शुरू होने वाला हल्का; आंदोलन वाले स्वर पर धीमा और चौड़ा।
-    const vibrato = audioCtx.createOscillator();
-    const vibratoDepth = audioCtx.createGain();
-    vibrato.frequency.setValueAtTime(andolan ? 3 : 5.2, t0);
-    vibratoDepth.gain.setValueAtTime(0, t0);
-    vibratoDepth.gain.setValueAtTime(0, t0 + 0.15);
-    vibratoDepth.gain.linearRampToValueAtTime(andolan ? 22 : 7, t0 + 0.5);
-    vibrato.connect(vibratoDepth);
-    vibratoDepth.connect(osc.detune);
-
-    // ऊँचे हार्मोनिक आरम्भ में थोड़े खुले, फिर नर्म।
-    const tone = audioCtx.createBiquadFilter();
-    tone.type = 'lowpass';
-    tone.Q.setValueAtTime(0.6, t0);
-    tone.frequency.setValueAtTime(Math.min(freq * 7, 12000), t0);
-    tone.frequency.exponentialRampToValueAtTime(Math.min(freq * 4, 9000), t0 + 0.25);
-
-    // साँस के दबाव जैसा आयाम।
-    const attack = 0.07;
-    const release = Math.min(0.14, duration / 3);
-    const amp = audioCtx.createGain();
-    amp.gain.setValueAtTime(0, t0);
-    amp.gain.linearRampToValueAtTime(0.75, t0 + attack);
-    amp.gain.linearRampToValueAtTime(0.58, t0 + attack + 0.22);
-    amp.gain.setValueAtTime(0.58, end - release);
-    amp.gain.linearRampToValueAtTime(0, end);
-
-    // साँस की बहुत हल्की धड़कन।
-    const tremolo = audioCtx.createOscillator();
-    const tremoloDepth = audioCtx.createGain();
-    const tremoloGain = audioCtx.createGain();
-    tremolo.frequency.setValueAtTime(4.6, t0);
-    tremoloDepth.gain.setValueAtTime(0.03, t0);
-    tremoloGain.gain.setValueAtTime(0.97, t0);
-    tremolo.connect(tremoloDepth);
-    tremoloDepth.connect(tremoloGain.gain);
-
-    // फूँक की सरसराहट।
-    const breath = audioCtx.createBufferSource();
-    const breathFilter = audioCtx.createBiquadFilter();
-    const breathGain = audioCtx.createGain();
-    breath.buffer = breathBuffer;
-    breath.loop = true;
-    breathFilter.type = 'bandpass';
-    breathFilter.frequency.setValueAtTime(Math.min(freq * 2.2, 6000), t0);
-    breathFilter.Q.setValueAtTime(1.2, t0);
-    breathGain.gain.setValueAtTime(0, t0);
-    breathGain.gain.linearRampToValueAtTime(0.09, t0 + 0.03);
-    breathGain.gain.linearRampToValueAtTime(0.035, t0 + 0.2);
-    breathGain.gain.setValueAtTime(0.035, end - release);
-    breathGain.gain.linearRampToValueAtTime(0, end);
-
-    osc.connect(tone);
-    tone.connect(amp);
-    amp.connect(tremoloGain);
-    tremoloGain.connect(fluteBus);
-    breath.connect(breathFilter);
-    breathFilter.connect(breathGain);
-    breathGain.connect(fluteBus);
-
-    osc.start(t0);
-    vibrato.start(t0);
-    tremolo.start(t0);
-    breath.start(t0, Math.random() * 1.5);
-    trackNodes([osc,vibrato,tremolo,breath],sounding,end+0.05);
-}
-
-// items: [{ swara, mult }]
-function playItems(items, { noteDuration = 0.8, gap = 0.1, onDone = null, onNote = null } = {}) {
-    if(state.isPlaying) return;
+function playItems(items, { noteDuration = 0.8, gap = 0.1, legato = false, onDone = null, onNote = null } = {}) {
+    if (state.isPlaying || !items.length) return;
     initAudio();
-    playTimers=[];
+    playTimers = [];
     state.isPlaying = true;
     updateControls();
-
-    items.forEach((item, index) => {
-        if (!item.swara) return; // विराम
-        playFluteNote(item.swara, item.mult, index * (noteDuration + gap), noteDuration);
-        if (onNote) playTimers.push(window.setTimeout(() => onNote(index), index * (noteDuration + gap) * 1000));
-    });
-
-    const totalDuration = items.length * (noteDuration + gap) * 1000;
-    playTimers.push(window.setTimeout(() => {
+    soundFlute(items, noteDuration, gap, legato, onNote, () => {
         state.isPlaying = false;
         updateControls();
         if (onDone) onDone();
-    }, totalDuration));
+    });
 }
 
 function sequenceToItems(sequence) {
@@ -318,7 +260,7 @@ function playSingleNotePreview(saptakId, swaraId) {
     const swara = SWARAS.find(item => item.id === swaraId);
     const saptak = SAPTAKS.find(item => item.id === saptakId);
     initAudio();
-    playFluteNote(swara, saptak.mult, 0, 0.5);
+    soundFlute([{swara, mult:saptak.mult}], .62, 0, false);
 }
 
 function playReferenceSa() {
@@ -374,7 +316,8 @@ function playRagaScale() {
         noteDuration: 0.6,
         gap: 0.05,
         onNote: highlightPhraseNote,
-        onDone: () => { clearPhraseHighlight(); setFeedback('msgScaleDone', ''); }
+        onDone: () => { clearPhraseHighlight(); setFeedback('msgScaleDone', ''); },
+        legato: true
     });
 }
 
@@ -968,7 +911,7 @@ els.resetBtn.addEventListener('click', () => {
 });
 
 els.fluteVolSlider.addEventListener('input', event => {
-    if (fluteMasterGain) fluteMasterGain.gain.value = event.target.value;
+    if (fluteMasterGain) fluteMasterGain.gain.setTargetAtTime(Number(event.target.value), audioCtx.currentTime, .012);
     saveSettings();
 });
 

@@ -19,22 +19,22 @@
   el('searchInput').value=query.get('q')||'';
   function videosFor(k){
     const choice=el('instrument').value;
-    const videos=(COLLECTION[k]?.videos||[]).filter(v=>!choice||v.instrument===choice);
+    const videos=(COLLECTION[k]?.videos||[]).filter(v=>(!choice||v.instrument===choice)&&inArchive(v,el('channel').value));
     const q=norm(el('searchInput').value);
     if(!q||[RAGAS[k].name,RAGA_EN[k],k,aliases[k]||''].some(x=>norm(x).includes(q)))return videos;
-    return videos.filter(v=>[v.artist,v.artistHi||''].some(a=>norm(a).includes(q)));
+    return videos.filter(v=>[v.artist,v.artistHi||'',v.source,v.alias||'',v.source===ARCHIVES.kn?'कोमल निषाद':''].some(a=>norm(a).includes(q)));
   }
   function matches(k){
     const q=norm(el('searchInput').value);
     const names=[RAGAS[k].name,RAGA_EN[k],k,aliases[k]||''];
     if(Object.hasOwn(PARENTS,k)) return !q||names.some(x=>norm(x).includes(q));
     const videos=videosFor(k),g=GUIDE[k];
-    if((filter==='videos'||el('instrument').value)&&!videos.length)return false;
+    if((filter==='videos'||el('instrument').value||el('channel').value)&&!videos.length)return false;
     if(filter==='saved'&&!saved.has(k))return false;
     if(el('thaat').value&&el('thaat').value!==(g.thaat||'none'))return false;
     const time=Number(el('time').value);
     if(time&&time!==g.time&&!(time===9&&['gaud_malhar','miyan_malhar'].includes(k))&&!(time===10&&['basant','bahar'].includes(k)))return false;
-    names.push(...videos.flatMap(v=>[v.artist,v.artistHi||'']));
+    names.push(...videos.flatMap(v=>[v.artist,v.artistHi||'',v.source,v.alias||'',v.source===ARCHIVES.kn?'कोमल निषाद':'']));
     return !q||names.some(x=>norm(x).includes(q));
   }
     function cardHTML(key) {
@@ -50,7 +50,9 @@
             + (GUIDE[key]?'<span class="tag">'+group(key)+' · '+when(key)+'</span>':'')
             + (saved.has(key)?'<span class="tag">'+t('saved')+'</span>':'')
             + (PHRASES[key] ? `<span class="tag has">${esc(t('cardPhrases'))}</span>` : '');
-        return `<a class="raga-card" href="raga.html?r=${encodeURIComponent(key)}">`
+        const params=new URLSearchParams({r:key});
+        if(GUIDE[key]) for(const id of ['channel','instrument'])if(el(id).value)params.set(id,el(id).value);
+        return `<a class="raga-card" href="raga.html?${esc(String(params))}">`
             + `<h3>${esc(ragaName(key))}</h3><p class="card-sub">${esc(other)}</p>`
             + `<div class="mini-swaras">${mini}</div><div class="card-badges">${tags}</div></a>`;
     }
@@ -75,7 +77,7 @@
     el('resultCount').textContent=parents?num(a.length)+tr(' thaats · ',' थाट · ')+num(b.length)+tr(' additional scales',' अतिरिक्त स्वरक्रम'):t('countRagas',{n:num(list.length)})+' · '+num(count)+' '+tr(count===1?'recording':'recordings','रिकॉर्डिंग');
     if(el('searchInput').value)q.set('q',el('searchInput').value);
     if(filter!=='all')q.set(filter,'1');
-    if(!parents)for(const id of ['time','thaat','instrument'])if(el(id).value)q.set(id,el(id).value);
+    if(!parents)for(const id of ['time','thaat','instrument','channel'])if(el(id).value)q.set(id,el(id).value);
     try{history.replaceState(null,'',location.pathname+(q.size?'?'+q:''));sessionStorage.setItem('raga-list-query',String(q))}catch{}
   }
   function language(){
@@ -83,7 +85,8 @@
     document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
     el('langToggle').textContent=t('langBtn');
     dropdown('thaat',[...Object.values(THAATS).map(pair=>[pair[0],tr(...pair)]),['none',tr('Unassigned','अनिर्धारित')]],tr('All thaats','सभी थाट'),tr('Thaat','थाट'));
-    dropdown('instrument',['flute','shehnai','sarangi','sitar'].map(k=>[k,instrumentName(k)]),tr('All instruments','सभी वाद्य'),tr('Instrument','वाद्य'));
+    dropdown('channel',archiveOptions(),tr('All channels','सभी चैनल'),tr('Channel','चैनल'));
+    dropdown('instrument',Object.keys(instruments).map(k=>[k,instrumentName(k)]),tr('All voices & instruments','गायन और वादन'),tr('Voice or instrument','गायन या वाद्य'));
     dropdown('time',periods[lang].slice(1).map((n,i)=>[i+1,n]),periods[lang][0],tr('Time','समय'));
     render();
   }
@@ -95,7 +98,7 @@
   el('searchInput').oninput=render;
   el('filters').onchange=render;
   el('clearFilters').onclick=()=>{
-    for(const id of ['searchInput','instrument','time','thaat'])el(id).value='';
+    for(const id of ['searchInput','instrument','time','thaat','channel'])el(id).value='';
     filter='all';render();
   };
   lang=detectLanguage();language();

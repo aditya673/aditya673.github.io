@@ -20,18 +20,56 @@
   byId('videoList').addEventListener('error',event=>{
     if(event.target.matches('.video-thumb img'))event.target.closest('.video-thumb').hidden=true;
   },true);
+  const incoming=new URLSearchParams(location.search);
+  let channel=incoming.get('channel')||'', instrument=incoming.get('instrument')||'', expanded=false;
+  const byChannel=byId('listenChannel'), byInstrument=byId('listenInstrument');
+  function options(el, rows, value, label){
+    el.setAttribute('aria-label',label);
+    el.replaceChildren(new Option(label,''),...rows.map(([k,name])=>new Option(name,k)));
+    if (rows.some(([k])=>k===value)) el.value=value;
+    return el.value;
+  }
+  byChannel.onchange=()=>{channel=byChannel.value; instrument=''; expanded=false; renderVideos()};
+  byInstrument.onchange=()=>{instrument=byInstrument.value; expanded=false; renderVideos()};
+  byId('moreVideos').onclick=()=>{expanded=!expanded;renderVideos()};
   function renderVideos(){
-    byId('listenSection').hidden=!videos.length;
-    byId('videoList').innerHTML=videos.map(v=>{
+    byId('listenSection').hidden=parent;
+    if(parent)return;
+    byId('listenFilters').hidden=!videos.length;
+    channel=options(byChannel,archiveOptions().filter(([id])=>videos.some(v=>inArchive(v,id))),
+      channel,tr('All channels','सभी चैनल'));
+    const available=videos.filter(v=>inArchive(v,channel));
+    const choices=Object.keys(instruments).filter(id=>available.some(v=>v.instrument===id));
+    instrument=options(byInstrument, choices.map(id=>[id,instrumentName(id)]),instrument,
+      tr('All voices & instruments','गायन और वादन'));
+    byInstrument.parentElement.hidden=choices.length<2;
+    byChannel.parentElement.hidden=!videos.some(v=>inArchive(v,'both'));
+    byId('listenFilters').hidden=byInstrument.parentElement.hidden&&byChannel.parentElement.hidden;
+    const list=available.filter(v=>!instrument||v.instrument===instrument);
+    const more=byId('moreVideos');
+    more.hidden=list.length<=6;
+    more.setAttribute('aria-expanded',String(expanded));
+    more.textContent=expanded?tr('Show fewer','कम दिखाएँ'):tr('Show all '+list.length+' recordings','सभी '+num(list.length)+' रिकॉर्डिंग दिखाएँ');
+    const shown=expanded?list:list.slice(0,6);
+    byId('videoList').innerHTML=shown.map(v=>{
       const url='https://www.youtube.com/watch?v='+v.id+(v.start?'&t='+v.start+'s':'');
       const time=v.start?' · '+new Date(v.start*1000).toISOString().slice(11,19):'';
       return '<article class="video-card"><a class="video-thumb" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'" aria-label="'+esc(t('openYT')+' · '+v.artist)+'">'+
         '<img loading="lazy" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""><span class="play-badge" aria-hidden="true">▶</span></a><div class="video-meta"><h3>'+esc(tr(v.artist,v.artistHi||v.artist))+'</h3>'+
         '<p class="artist">'+instrumentName(v.instrument)+' · '+esc(ragaName(key))+'</p>'+
+        (programmeLabel(v)?'<p class="vnote">'+esc(programmeLabel(v))+'</p>':'')+
         '<p class="vsource">'+(v.listing?link(v.listing,v.source):esc(v.source))+'</p>'+
         link(url,'▶ '+t('openYT')+time)+'</div></article>';
     }).join('');
-    byId('listenNotes').textContent=videos.some(v=>v.start)?tr('Times open the selected track in a longer recording.','दिए समय से लंबी रिकॉर्डिंग में चुना हुआ राग खुलेगा।'):'';
+    const notes=byId('listenNotes');
+    notes.textContent=shown.some(v=>v.start)?tr('Times open the selected track in a longer recording.','दिए समय से लंबी रिकॉर्डिंग में चुना हुआ राग खुलेगा।'):'';
+    const missing=Object.keys(ARCHIVES).filter(id=>!videos.some(v=>inArchive(v,id)));
+    if(missing.length){
+      const line=document.createElement('p');
+      line.textContent=tr('No verified link yet. Search within ','अभी लिंक की पुष्टि नहीं हुई है। यहाँ खोजें — ');
+      line.insertAdjacentHTML('beforeend',missing.map(id=>link(channelSearch(id,key),ARCHIVES[id])).join(' · '));
+      notes.append(line);
+    }
   }
   function titleBookmark(){
     const b=byId('keep');b.innerHTML='<span>'+(saved.has(key)?t('saved'):tr('Save','सहेजें'))+'</span>';
@@ -111,7 +149,7 @@
     const p=getPhrases(key), n=p.aaroh.length+1;
     const list=dir==='both'?[...p.aaroh,{swara:null},...p.avaroh]:p[dir];
     const rate=Number(byId('speed').value);
-    playItems(list,{noteDuration:.62/rate,gap:.065/rate,onNote:i=>highlightPhraseNote(i+(dir==='avaroh'?n:0)),onDone:clearPhraseHighlight});
+    playItems(list,{noteDuration:.62/rate,gap:.065/rate,legato:true,onNote:i=>highlightPhraseNote(i+(dir==='avaroh'?n:0)),onDone:clearPhraseHighlight});
   }
   document.querySelectorAll('.phrase-play').forEach(b=>b.onclick=()=>playLine(b.dataset.line));
   byId('playBoth').onclick=()=>playLine('both');
@@ -217,7 +255,7 @@
         nxt.listening=!nxt.answered;
         displayNext();
         byId('stopDrill').hidden=false;
-        playItems(nxt.answered?r.full:r.prefix,{noteDuration:Number(byId('pace').value),gap:.045,onDone(){
+        playItems(nxt.answered?r.full:r.prefix,{noteDuration:Number(byId('pace').value),gap:.045,legato:true,onDone(){
             byId('stopDrill').hidden=true;
             nxt.listening=false;
             displayNext();
