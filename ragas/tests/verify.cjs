@@ -62,10 +62,20 @@ for(const [key,c] of Object.entries(COLLECTION)){
     assert.ok(v.artist&&v.artistHi&&v.instrument&&v.source);
     assert.ok(!v.start||Number.isInteger(v.start)&&v.start>0);
     instruments[v.instrument]=(instruments[v.instrument]||0)+1;
-    ids.add(id);clips.add(id+'@'+(v.start||0));
+    const clip=id+'@'+(v.start||0)+'#'+(v.part||0);
+    if(v.part)assert.ok(Number.isInteger(v.part)&&v.part>=1&&!v.start);
+    assert.ok(!clips.has(clip),'duplicate '+clip);
+    ids.add(id);clips.add(clip);
   }
 }
-assert.equal(clips.size,80);
+assert.equal(clips.size,473);
+for(const [name,coverage,uploads] of [['Komal Nishad Classical Music',69,221],['AIR Raagam',71,163]]) {
+  const entries = keys.map(k=>(COLLECTION[k]?.videos||[]).filter(v=>v.source===name)).filter(a=>a.length);
+  assert.equal(entries.length,coverage);
+  assert.equal(new Set(entries.flat().map(v=>v.id)).size,uploads);
+}
+const requested=keys.filter(k=>COLLECTION[k]?.videos.some(v=>['Komal Nishad Classical Music','AIR Raagam'].includes(v.source)));
+assert.equal(requested.length,79);
 let rounds=0;
 for(const k of [...keys,...parentKeys]){
  for(const direction of ['up','down'])for(const [i,motif] of MOTIFS.entries())for(const choice of [0,.999]){
