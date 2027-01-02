@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>~/workspace · V8</title><meta name="referrer" content="no-referrer">
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>~/workspace · V8.1</title><meta name="referrer" content="no-referrer">
     <style>
         /* ============ Tokens ============ */
         :root {
@@ -240,6 +240,133 @@ dialog .mjx-container,dialog mjx-container[display=true]{overflow-x:auto;overflo
  #detailBody>.actions button[data-delete]{margin-left:0}
  .v8-foot{gap:6px}
 }
+</style><style>
+/* Keep all new tools in the existing two themes. */
+#findWorkspace{display:flex;align-items:center;gap:9px;padding:7px 11px;color:var(--text);white-space:nowrap;font-size:13px}
+#findWorkspace svg{width:16px;height:16px;color:var(--accent)}
+#findWorkspace kbd{font:11px var(--mono);color:var(--muted);border:1px solid var(--border-strong);border-radius:4px;padding:2px 5px;line-height:1.4}
+#findWorkspace:hover,.jump-tabs [aria-pressed=true],.writer-tools [aria-pressed=true],#editor #preview[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+#detailBody>.detailtop>small{margin-right:auto}
+.jump-dialog{width:min(690px,95vw);overflow:hidden;display:flex;flex-direction:column;max-height:min(86dvh,750px)}
+.jump-dialog:not([open]){display:none}
+.jump-dialog>.detailtop{position:static;flex:none;padding-top:0;border-bottom:none;margin-bottom:0}
+.jump-dialog>input{width:100%;padding:12px 14px;flex:none}
+.jump-tabs,.jump-help{display:flex;align-items:center;gap:5px;flex:none;flex-wrap:wrap}
+.jump-tabs{margin:10px 0;padding:0}
+.jump-tabs button{background:none;color:var(--muted);font-size:12px;border-color:transparent;padding:5px 8px}
+.jump-tabs button:hover{color:var(--accent)}
+.jump-help{border-top:1px solid var(--border);justify-content:space-between;font-size:11px;color:var(--muted);padding-top:11px}
+#jump-items,.tex-suggestions{overflow:auto;overscroll-behavior:contain}
+#jump-items{min-height:0;padding-bottom:5px}
+#jump-items [role=option],.tex-suggestions [role=option]{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:6px;border-left:3px solid transparent;line-height:1.55}
+#jump-items [role=option]+[role=option],.tex-suggestions [role=option]+[role=option]{margin-top:2px}
+#jump-items strong,.tex-suggestions strong{display:block;font-size:13px;color:var(--text-strong);overflow-wrap:anywhere}
+#jump-items small,.tex-suggestions small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+#jump-items span,.tex-suggestions code{font-size:11px;overflow-wrap:anywhere;max-width:17em;color:var(--accent)}
+#jump-items [aria-selected=true],.tex-suggestions [aria-selected=true]{background:var(--accent-soft);border-color:var(--accent)}
+.tex-suggestions{position:fixed;z-index:20;padding:5px;background:var(--bg-elev);border-radius:8px;box-shadow:0 7px 20px #0003;border:1px solid var(--border-strong);overscroll-behavior:contain}
+.tex-suggestions [role=option]{padding:7px 9px}
+.tex-suggestions strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.tex-suggestions [role=option]:hover:not([aria-selected=true]){background:var(--hover)}
+.tex-suggestions code{max-width:13em;text-align:right;font-size:12px}
+#editor .writer-tools{margin:12px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.writer-count{margin-left:auto}
+#editor.writer-split{width:min(96vw,1280px);max-width:96vw}
+#formBody{min-width:0}
+.writer-split #form{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 22px;align-items:start}
+.writer-split .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.writer-split .formgrid label,#editor .formgrid input,#editor .formgrid textarea,#editor .formgrid select{min-width:0;max-width:100%}
+#editor.writer-split .editorFoot{grid-column:1/-1;z-index:5;margin-top:8px}
+.writer-panel{position:sticky;top:0;max-height:calc(90dvh - 120px);min-width:0;overflow:auto;border-radius:8px;padding:20px 24px;background:var(--bg-elev);border:1px solid var(--border-strong);overflow-wrap:anywhere;overscroll-behavior:contain}
+.writer-panel h3,.writer-panel p{font-family:Georgia,"Times New Roman",serif;color:var(--text-strong)}
+.writer-panel h3{font-size:23px;line-height:1.35;margin:12px 0}
+.writer-panel p{font-size:17px;line-height:1.7;margin:0 0 12px;white-space:pre-wrap}
+.writer-cap,.writer-panel h4{font-size:11px;color:var(--muted);font-weight:500}
+.writer-cap{color:var(--accent);text-transform:uppercase;letter-spacing:.09em}
+.writer-panel h4{border-top:1px solid var(--border);padding-top:16px;margin:16px 0 8px}
+.plan-head,.plan-head>div,.day-head,.plan-task>div,.plan-notice,.plan-other,.plan-choices button{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.plan-head{margin:12px 0}
+.plan-head>div{justify-content:flex-start}
+.plan-head button{padding:7px 11px;font-size:12px}
+.plan-head>strong{font-weight:500}
+.plan-summary{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 18px;gap:10px;background:var(--bg-elev);border:1px solid var(--border);border-radius:8px}
+.plan-summary>label,.plan-summary>div>span{font-size:11px;color:var(--muted);line-height:1.5;margin:0}
+.plan-summary>div>strong{display:block;font-size:19px;font-weight:500;color:var(--text-strong)}
+.plan-summary>div:first-child strong{color:var(--accent-2)}
+.plan-summary>div:nth-child(2) strong{color:var(--accent)}
+.plan-summary #target{width:86px;max-width:100%;margin:3px 0 0;font-size:14px;color:var(--text);padding:3px 7px;background:var(--bg)}
+.plan-track{grid-column:1/-1;background:var(--border-strong);height:5px;border-radius:3px;position:relative;overflow:hidden}
+.plan-track i{position:absolute;inset:0 auto 0 0;background:var(--accent-2);opacity:.58;border-radius:3px}
+.plan-track i+i{background:var(--accent);opacity:1}
+.plan-notice{background:var(--accent-soft);color:var(--accent);border-radius:7px;padding:8px 12px;gap:8px;position:sticky;top:76px;z-index:3;border:1px solid var(--border-strong);background-color:var(--bg-elev);box-shadow:0 4px 8px #0001}
+.plan-notice span{flex:1;min-width:120px;overflow-wrap:anywhere}
+.plan-notice button{background:none;color:var(--accent)}
+.plan-notice button[data-dismiss]{font-size:16px;padding:4px 8px;border-color:transparent;color:var(--muted)}
+.plan-board{margin-top:12px;container-type:inline-size}
+.plan-board .week{margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.plan-board .day-card{padding:12px;min-width:0;border-color:var(--border-strong)}
+.plan-board [aria-current=date]{border-color:var(--accent);background:var(--accent-soft)}
+.plan-board [aria-current=date] b{color:var(--accent);font-weight:500}
+.plan-board .day-head{align-items:center;flex-wrap:nowrap}
+.plan-board .day-head h3{font-size:13px;font-weight:600;color:var(--text-strong);margin:0;line-height:1.35}
+.day-head button{font-size:17px;padding:2px 9px;color:var(--accent);background:transparent}
+.plan-board .day-card>small{font-size:11px;display:block;margin:6px 0 9px}
+.plan-board .plan-track{margin:0 0 10px;height:4px}
+.plan-task{background:var(--bg);border:1px solid var(--border);padding:9px;margin-top:7px;border-radius:6px;cursor:grab}
+.plan-task .rowtitle{font-size:12px}
+.plan-task[data-done=true] .rowtitle{color:var(--muted)}
+.plan-task>div{margin-top:5px;gap:4px}
+.plan-task small{font-size:11px}
+.plan-task [data-move-task]{padding:3px 6px;font-size:11px;background:none;color:var(--muted)}
+.plan-task [data-move-task]:hover,.plan-task .rowtitle:hover{color:var(--accent)}
+.plan-backlog{padding:5px 0 14px;border-radius:6px}
+.plan-backlog .row{cursor:grab}
+.plan-board .over-day{outline:2px dashed var(--accent);outline-offset:1px;background:var(--accent-soft)}
+.plan-picker{max-width:520px}
+.plan-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.plan-choices button{padding:11px;font-size:12px}
+.plan-choices [disabled]{opacity:.62}
+.plan-other{align-items:end;border-top:1px solid var(--border);margin-top:17px}
+.plan-other label{flex:1;min-width:150px}
+@container (min-width:1200px){.plan-board .week{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@container (max-width:735px){.plan-board .week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:390px){.plan-board .week{grid-template-columns:1fr}}
+@media(max-width:1000px){#findWorkspace kbd{display:none}.plan-notice{position:static}}
+@media(max-width:820px){
+ #editor.writer-split #form{display:flex;flex-direction:column;align-items:stretch;gap:0}
+ .writer-split .formgrid{grid-template-columns:minmax(0,1fr)}
+ .writer-panel{order:-1;top:-16px;z-index:4;max-height:27dvh;min-height:80px;padding:10px 14px;margin-bottom:15px;box-shadow:0 3px 8px #0002}
+ .writer-panel h3{font-size:17px;margin:6px 0}
+ .writer-panel p{font-size:15px}
+ .writer-split #formBody{scroll-margin-top:27dvh}
+ .writer-split #formBody :is(input,textarea,select){scroll-margin-block:31dvh 18dvh}
+ header.top{gap:7px}
+ #findWorkspace{gap:5px}
+ #jump-items span{max-width:9em}
+}
+@media(max-width:560px){
+ #findWorkspace span{display:none}
+ #findWorkspace{padding:11px}
+ .jump-dialog{padding:14px;max-height:88dvh}
+ .jump-tabs{gap:4px}
+ .jump-tabs button{padding:5px 6px}
+ .jump-help small{display:none}
+ #jump-items [role=option],.tex-suggestions [role=option]{grid-template-columns:minmax(0,1fr);gap:3px}
+ #jump-items span,.tex-suggestions code{max-width:none;text-align:left}
+ .plan-summary{grid-template-columns:1fr 1fr;padding:12px}
+ .plan-choices button{font-size:11px;padding:8px}
+ .plan-head button{padding:7px}
+ #editor .editorFoot{gap:5px}
+ #editor .editorFoot button{font-size:12px;padding:7px 9px}
+ .plan-task [data-move-task]{min-height:32px}
+}
+
+
+.writer-ref{font:0.87em var(--mono);color:var(--accent);background:var(--accent-soft);padding:1px 4px;border-radius:3px}
+.writer-ref.unknown{color:var(--warn);background:none;text-decoration:underline dotted}
+#editor .writer-tools small{color:var(--muted)}
+#editor .writer-tools{padding-bottom:0}
+@media(max-width:560px){.plan-notice span{font-size:12px}.plan-head>div{flex-wrap:wrap}}
 </style></head><body><section id="gate" aria-labelledby="gateTitle">
  <div class="gate-panel">
   <div class="gate-heading">
@@ -264,7 +391,8 @@ dialog .mjx-container,dialog mjx-container[display=true]{overflow-x:auto;overflo
   </details>
  </div>
 </section>
-<div id="app" hidden><header class="top"><strong>aditya@iitb:~/workspace</strong><span id="syncStatus" role="status" class="muted"></span><button id="sync">Sync GitHub</button><button id="theme" aria-label="Toggle theme">◐</button><details class="settings"><summary>Settings</summary><div><button id="latexSettings">LaTeX preferences</button><button id="compareRecovery">Compare &amp; recover</button><button id="export">Encrypted backup</button><button id="import">Restore backup</button><button id="markdown">Markdown export</button><button id="lock">Lock workspace</button><a href="index.html">Public site</a></div></details><input type="file" id="texFile" accept=".tex" multiple hidden><input type="file" id="bibFile" accept=".bib" multiple hidden><input type="file" id="file" accept=".enc,.json,application/json" hidden><button id="texImport" hidden>Import TeX</button><button id="bibImport" hidden>Import BibTeX</button><button id="bibSelected" hidden>Export selected</button></header><section id="emptyWorkspace" class="workspace-notice" hidden>
+<div id="app" hidden><header class="top"><strong>aditya@iitb:~/workspace</strong>
+<button id="findWorkspace" aria-label="Find or create" aria-keyshortcuts="Control+k Meta+k" title="Find or create (Ctrl or ⌘ + K)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Find</span><kbd>Ctrl K</kbd></button><span id="syncStatus" role="status" class="muted"></span><button id="sync">Sync GitHub</button><button id="theme" aria-label="Toggle theme">◐</button><details class="settings"><summary>Settings</summary><div><button id="latexSettings">LaTeX preferences</button><button id="compareRecovery">Compare &amp; recover</button><button id="export">Encrypted backup</button><button id="import">Restore backup</button><button id="markdown">Markdown export</button><button id="lock">Lock workspace</button><a href="index.html">Public site</a></div></details><input type="file" id="texFile" accept=".tex" multiple hidden><input type="file" id="bibFile" accept=".bib" multiple hidden><input type="file" id="file" accept=".enc,.json,application/json" hidden><button id="texImport" hidden>Import TeX</button><button id="bibImport" hidden>Import BibTeX</button><button id="bibSelected" hidden>Export selected</button></header><section id="emptyWorkspace" class="workspace-notice" hidden>
  <div><strong id="emptyTitle">This browser has no records</strong><p id="emptyExplanation"></p></div>
  <div class="actions"><button id="emptyCompare" class="primary">Compare with GitHub</button><button id="emptyRestore">Restore backup</button></div>
 </section>
@@ -588,7 +716,7 @@ function parseBib(s){let out=[], re=/@([a-z]+)\s*([({])/ig,m;while((m=re.exec(s)
 $('bibImport').onclick=()=>$('bibFile').click();$('bibFile').onchange=async e=>{try{let rows=[];for(let f of e.target.files)rows.push(...parseBib(await f.text()));if(!rows.length)return alert('No BibTeX records found.');let d=document.createElement('dialog');d.innerHTML='<h2>Import bibliography</h2><label>Topic<select>'+topics.map(t=>`<option>${esc(t)}</option>`).join('')+'</select></label>'+rows.map((r,i)=>`<label><input type="checkbox" style="width:auto;display:inline" checked value="${i}"> ${esc(r.citation)} — ${esc(r.title)}</label>`).join('')+'<button class="primary">Import selected</button> <button>Cancel</button>';document.body.append(d);if(topics.includes(view))d.querySelector('select').value=view;d.onclose=()=>d.remove();d.querySelectorAll('button')[1].onclick=()=>d.close();d.querySelector('button').onclick=()=>{let n=0;for(let c of d.querySelectorAll('input:checked')){let r=rows[+c.value];if(items.some(x=>x.type==='Paper'&&x.citation===r.citation))continue;items.push({...r,id:crypto.randomUUID(),type:'Paper',topic:d.querySelector('select').value,priority:'Medium',status:'Not started',progress:0,updated:new Date().toISOString()});n++}d.close();go('Paper');save();alert(n+' papers imported; existing citation keys skipped.')};d.showModal()}catch(err){alert(err.message)}finally{e.target.value=''}};
 const names={Examples:'Examples','Overview':'Dashboard','Project':'Projects','Paper':'Paper collection','Reading':'Reading list','Mathematical result':'Results','Research note':'Research notes','Open problem':'Open problems','Research direction':'Research directions','Proof attempt':'Proof attempts','Exercise':'Exercises','Study task':'Study tasks','Research diary':'Research diary','Weekly review':'Weekly reviews','Weekly plan':'Weekly planner','Global index':'Global index','Bibliography':'Bibliography'};
 const groups=[['WORKSPACE',['Overview','Weekly plan','Research diary','Weekly review']],['RESEARCH',['Project','Open problem','Research direction','Proof attempt','Research note']],['LIBRARY',['Paper','Mathematical result','Examples','Reading','Bibliography','Global index']],['STUDY',['Study task','Exercise']],['AREAS',topics]];
-const descriptions={Examples:'Examples and counterexamples, filtered by the properties you record.','Paper':'Your literature, in one searchable list. Open a paper for its summary and results.','Research diary':'A chronological record of what you worked on, learned and want to try next.','Overview':'A quiet overview of unfinished research and upcoming work.','Mathematical result':'Theorems, lemmas and propositions from papers and notes.','Bibliography':'Select references to export, or import an existing BibTeX library.','Weekly plan':'Plan your week and keep track of planned and actual study time.','Project':'Manage research projects across all areas.'};
+const descriptions={Examples:'Examples and counterexamples, filtered by the properties you record.','Paper':'Your literature, in one searchable list. Open a paper for its summary and results.','Research diary':'A chronological record of what you worked on, learned and want to try next.','Overview':'A quiet overview of unfinished research and upcoming work.','Mathematical result':'Theorems, lemmas and propositions from papers and notes.','Bibliography':'Select references to export, or import an existing BibTeX library.','Weekly plan':'Drag tasks between days or use Move to change a date.','Project':'Manage research projects across all areas.'};
 let topicTab='All',selectedBib=new Set(),diaryRange='All',sortBy='Title';
 function go(v){view=v;topicTab='All';$('search').value='';$('status').value='';$('priority').value='';$('topicFilter').value='';selectedBib.clear();render();window.scrollTo(0,0)}
 function nav(){ $('nav').innerHTML=groups.map(([g,vs])=>`<small>${g}</small>${vs.map(v=>`<button data-go="${esc(v)}" class="${v===view?'active':''}">${esc(names[v]||v)}</button>`).join('')}`).join('');}
@@ -603,7 +731,7 @@ if(paper){$('actions').innerHTML=button('Import PDFs','pdf')+button('Import .bib
 if(diary){$('actions').innerHTML=button('+ Today’s entry','diary-today',true)+button('Past entry','diary-past');let today=dateKey(new Date());let d=new Date();d.setDate(d.getDate()-6);let week=dateKey(d);if(diaryRange==='Today')xs=xs.filter(x=>x.date===today);if(diaryRange==='Last 7 days')xs=xs.filter(x=>x.date>=week&&x.date<=today);xs.sort((a,b)=>(b.date||b.updated||'').localeCompare(a.date||a.updated||'')||(b.updated||'').localeCompare(a.updated||''));let by={};for(let x of xs)(by[x.date||x.updated?.slice(0,10)||'Undated']??=[]).push(x);$('content').innerHTML=`<div class="listhead"><span>${xs.length} entries</span><select id="diaryRange" aria-label="Diary date range">${['All','Today','Last 7 days'].map(t=>`<option ${t===diaryRange?'selected':''}>${t}</option>`).join('')}</select></div>`+(xs.length?Object.entries(by).map(([d,entries])=>`<h2 class="diaryday">${esc(d)}${d===today?' · Today':''}</h2>${entries.map(x=>`<section class="diaryentry"><button class="rowtitle" data-open="${esc(x.id)}">${esc(x.title)}</button><small>${esc(x.topic)}${x.actual?' · '+esc(x.actual)+' h':''}</small>${x.notes?`<p class="excerpt">${esc(x.notes)}</p>`:''}${x.verification?`<p class="muted excerpt">Question / blocker: ${esc(x.verification)}</p>`:''}${x.next?`<p><small>Next:</small> ${esc(x.next)}</p>`:''}<div class="actions"><button class="compact" data-open="${esc(x.id)}">Read entry</button><button class="compact" data-edit="${esc(x.id)}">Edit</button></div></section>`).join('')}`).join(''):'<div class="empty">Start with a short entry about today’s research.</div>');$('diaryRange').onchange=e=>{diaryRange=e.target.value;render()};typeset($('content'));return;}
 if(result){$('actions').innerHTML=button('Import .sty','style')+button('Import TeX','tex')+button('+ Result','add-result',true)}else if(view==='Overview')$('actions').innerHTML=button('Plan this week','weekly')+button('New entry','choose',true);else if(view==='Weekly plan')$('actions').innerHTML=button('+ Plan task','add-task',true);else if(isTopic&&topicTab==='All'||view==='Global index')$('actions').innerHTML=button('+ New entry','choose',true);else $('actions').innerHTML=button('+ '+(view==='Project'?'Project':(topicTab!=='All'&&isTopic?topicTab:view)),'add-current',true);
 if(view==='Overview'){let active=items.filter(x=>!isExample(x)&&!isPlan(x)&&x.status!=='Done'&&!['Research diary','Weekly review','Paper','Mathematical result'].includes(x.type));$('summary').innerHTML=`<div class="stats">${[['Active work',active.length],['Open questions',active.filter(x=>x.type==='Open problem').length],['High priority',active.filter(x=>x.priority==='High').length],['Papers',items.filter(x=>x.type==='Paper').length]].map(([k,v])=>`<div class="card"><small>${k}</small><div class="stat">${v}</div></div>`).join('')}</div>`;$('content').innerHTML='<h2 class="sectiontitle">Next actions</h2>'+listHTML(active.sort(byPriority).slice(0,12))+'<h2 class="sectiontitle">Recent diary entries</h2>'+listHTML(items.filter(x=>x.type==='Research diary').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,4));return}
-if(view==='Weekly plan'){let d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+7*weekOffset);let days=Array.from({length:7},(_,i)=>{let t=new Date(d);t.setDate(t.getDate()+i);return t});let work=xs.filter(x=>!['Paper','Mathematical result','Research diary','Weekly review'].includes(x.type)),planned=work.filter(x=>days.some(t=>dateKey(t)===x.date));$('summary').innerHTML=`<div class="bar">${button('← Previous','prev')}${button('This week','today')}${button('Next →','next')}</div><p>${dateKey(days[0])} — ${dateKey(days[6])} · ${planned.reduce((a,x)=>a+Number(x.hours||0),0)} planned / <input id="target" type="number" min="1" max="168" value="${target}" style="width:70px"> target hours · ${planned.reduce((a,x)=>a+Number(x.actual||0),0)} actual</p>`;$('target').onchange=()=>{target=Math.max(1,Math.min(168,Number($('target').value)||36));save()};$('content').innerHTML='<div class="week">'+days.map(t=>`<section class="card"><h3>${t.toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'})}</h3><button class="compact" data-date="${dateKey(t)}">+ Plan</button>${planned.filter(x=>x.date===dateKey(t)).map(x=>row(x)).join('')}</section>`).join('')+'</div><h2 class="sectiontitle">Unscheduled backlog</h2>'+listHTML(work.filter(x=>!x.date&&x.status!=='Done'));return}
+if(view==='Weekly plan'){renderWeek(xs);return}
 $('content').innerHTML=`<div class="listhead">${xs.length} entries</div>`+listHTML(xs);typeset($('content'))}
 const fields={kind:['Result type','text'],characteristic:['Characteristic restrictions','text'],title:['Title','text'],topic:['Research area','topic'],authors:['Authors','text'],publication:['Journal / year','text'],readingStatus:['Reading status',['Unread','Skimmed','Partially read','Thoroughly read']],links:['Paper / note links (one per line)','textarea'],notes:['Notes','textarea'],bib:['BibTeX entry (optional)','textarea'],citation:['Citation key','text'],techniques:['Techniques / prerequisites','textarea'],source:['Source paper or notes file','text'],number:['Result number / source location','text'],hypotheses:['Hypotheses','textarea'],conclusion:['Statement / conclusion','textarea'],strategy:['Proof strategy / significance / generalisations','textarea'],priority:['Priority',['Medium','High','Low']],status:['Status',['Not started','In progress','Waiting','Done']],progress:['Progress (%)','number'],date:['Date','date'],hours:['Planned hours','number'],actual:['Actual hours','number'],next:['Next action','text'],verification:['Proof gaps / blockers','textarea'],stage:['Research stage',['Observation','Question','Literature review','Proof attempt','Result','Manuscript']],tags:['Tags','text'],related:['Related records','related'],history:['Previous attempts / reflections','textarea'],novelty:['Novelty','textarea'],difficulty:['Difficulty','textarea'],feasibility:['Feasibility / next experiment','textarea'],observations:['Observations / ideas','textarea'],localFile:['Local file reference','text']};
 const specs={Paper:{main:['title','authors','publication','topic','readingStatus','links','notes'],more:['citation','bib','techniques','characteristic','hypotheses','conclusion','localFile','observations','related','tags','next','priority','status','progress','date','hours','actual','stage','verification']},'Mathematical result':{main:['title','topic','kind','source','number','characteristic','conclusion'],more:['hypotheses','strategy','notes','related','tags','links','verification','status','priority']},'Research diary':{main:['date','title','topic','notes','observations','verification','next'],more:['actual','related','links','tags','history']},'Weekly review':{main:['date','title','topic','notes','verification','next'],more:['history','observations','related','tags','links','actual']},Project:{main:['title','topic','priority','status','notes','next'],more:['stage','progress','date','hours','actual','verification','links','related','tags']},'Open problem':{main:['title','topic','notes','priority','next','verification'],more:['status','stage','progress','related','links','tags','date','hours','actual']},'Research direction':{main:['title','topic','notes','next','novelty','difficulty','feasibility'],more:['priority','status','stage','progress','verification','related','links','tags','date','hours','actual']},'Proof attempt':{main:['title','topic','notes','verification','next'],more:['history','related','status','priority','progress','stage','links','tags','date','hours','actual']},'Research note':{main:['title','topic','notes'],more:['related','links','tags','observations','next','verification','priority','status','date','hours','actual','progress']},'Study task':{main:['title','topic','date','hours','actual','status','priority'],more:['notes','next','progress','related','links','tags','verification']},Exercise:{main:['title','topic','notes','status','verification'],more:['next','priority','progress','date','hours','actual','related','links','tags']},Reading:{main:['title','topic','links','status','notes','next'],more:['priority','progress','date','hours','actual','related','tags','verification']}};
@@ -980,6 +1108,7 @@ function citePicker(field,scope,pending,ownId){
 }
 function attachCiteButton(scope,bar,pending,ownId){
   const selector='textarea:not([name=bib]):not([name=links]),input[name=next],input[name=milestone]';
+  enableCompletion(scope,selector,pending,ownId);
   const existing=bar.querySelector('[data-insert-cite]');if(existing)existing.remove();
   const btn=document.createElement('button');btn.type='button';btn.className='compact cite-action';btn.dataset.insertCite='';btn.textContent='Cite paper';
   btn.setAttribute('aria-keyshortcuts','Alt+C');btn.title='Insert a citation at the cursor (Alt+C)';
@@ -1070,15 +1199,13 @@ function v7convert(x){let selection=window.getSelection()?.toString().trim();let
 function v7mergePapers(seed){let papers=items.filter(x=>x.type==='Paper'),pairs=[];for(let i=0;i<papers.length;i++)for(let j=i+1;j<papers.length;j++){let a=papers[i],b=papers[j];if((a.citation&&a.citation===b.citation)||paperNameKey(a.title)===paperNameKey(b.title))pairs.push([a,b])}let options=papers.map(x=>`<option value="${esc(x.id)}">${esc(x.title+' · '+(x.authors||'')+' · '+(x.publication||''))}</option>`).join('');let d=v7modal('Merge papers',`<p>Choose the record to keep and the duplicate. The merge redirects links and keeps conflicting text in the merge archive.</p><label>Keep<select data-a>${options}</select></label><label>Merge from<select data-b>${options}</select></label><p>${pairs.length} possible duplicate pair(s).</p><div>${pairs.slice(0,30).map(([a,b])=>`<button data-pair="${esc(a.id+'|'+b.id)}">${esc(a.title)}</button>`).join('')}</div><button class="primary" data-merge>Merge selected</button>`);let a=d.querySelector('[data-a]'),b=d.querySelector('[data-b]');if(seed)a.value=seed.id;else if(pairs.length){a.value=pairs[0][0].id;b.value=pairs[0][1].id}d.querySelectorAll('[data-pair]').forEach(btn=>btn.onclick=()=>{[a.value,b.value]=btn.dataset.pair.split('|')});d.querySelector('[data-merge]').onclick=()=>{let keep=items.find(x=>x.id===a.value),drop=items.find(x=>x.id===b.value);if(!keep||!drop||keep===drop)return alert('Choose two different papers.');if(!confirm('Merge these two papers? The removed record will be preserved in the retained paper’s merge archive.'))return;keepKeys(keep,[drop]);keep.mergeArchive=[...(keep.mergeArchive||[]),JSON.parse(JSON.stringify(drop))];for(let [k,v] of Object.entries(drop)){if(['id','title','related','updated','mergeArchive','citationAliases'].includes(k))continue;if(!keep[k]&&v)keep[k]=v;else if(['notes','observations','techniques','links','literatureRelation'].includes(k)&&v&&v!==keep[k])keep[k]+='\n\n'+v}keep.related=[...new Set([...v7related(keep),...v7related(drop)])].filter(id=>id!==drop.id&&id!==keep.id);for(let x of items){if(v7related(x).includes(drop.id))x.related=[...new Set(v7related(x).map(id=>id===drop.id?keep.id:id))].filter(id=>id!==x.id);for(const event of x.evolution||[])if(event.link===drop.id){event.link=keep.id;stamp(x)}for(const prop of x.example?.properties||[])if(prop.source===drop.id){prop.source=keep.id;stamp(x)}if(x.proofSteps)for(let step of x.proofSteps)step.refs=v7ids(step.refs).map(id=>id===drop.id?keep.id:id)}keep.updated=v7now();items=items.filter(x=>x.id!==drop.id);d.close();save();detail(keep)}}
 async function v7lookup(x){let doi=String(x.links||'').match(/(?:doi\.org\/|\b)(10\.\d{4,9}\/[^\s<>]+)/)?.[1];if(!doi){doi=prompt('Enter DOI (only this identifier will be sent to Crossref).');if(!doi)return}doi=doi.replace(/^https?:\/\/doi\.org\//,'').trim();if(!/^10\.\d{4,9}\/\S+$/.test(doi))return alert('Enter a DOI such as 10.xxxx/xxxxx.');if(!confirm('Send this DOI to Crossref to retrieve a public bibliography entry?'))return;try{let r=await fetch('https://api.crossref.org/works/'+encodeURIComponent(doi)+'/transform/application/x-bibtex',{credentials:'omit'});if(!r.ok)throw Error('Crossref HTTP '+r.status);let raw=await r.text(),bib=parseBib(raw)[0];if(!bib)throw Error('No BibTeX returned');let d=v7modal('Review bibliography',`<pre>${esc(raw)}</pre><button class="primary" data-use>Use BibTeX</button>`);d.querySelector('[data-use]').onclick=()=>{if(x.bib&&!confirm('Replace the existing BibTeX entry?'))return;if(items.some(y=>y.id!==x.id&&y.citation===bib.citation)&&!confirm('Citation key already exists. Continue?'))return;const prior=paperKey(x);x.bib=raw;x.citation=prior||bib.citation;x.authors=x.authors||bib.authors;x.publication=x.publication||bib.publication;x.links=x.links||bib.links;x.updated=v7now();d.close();save();detail(x)}}catch(e){alert('Lookup failed: '+e.message+'; paste BibTeX manually.')}}
 function v7week(offset=weekOffset){let d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+7*offset);return Array.from({length:7},(_,i)=>{let t=new Date(d);t.setDate(t.getDate()+i);return dateKey(t)})}
-function v7planned(offset=weekOffset){let days=v7week(offset);return items.filter(x=>days.includes(x.date)&&!['Paper','Mathematical result','Research diary','Weekly review'].includes(x.type))}
+function v7planned(offset=weekOffset){let days=v7week(offset);return items.filter(x=>days.includes(x.date)&&schedulable(x))}
 function v7review(offset=weekOffset){let dates=v7week(offset),diary=items.filter(x=>x.type==='Research diary'&&dates.includes(x.date)),planned=v7planned(offset),review=items.find(x=>x.type==='Weekly review'&&x.date===dates[0]);if(review)return edit(review);let notes=diary.map(x=>`${x.date} — ${x.title}\n${x.notes||''}`).join('\n\n'),gaps=diary.map(x=>x.verification).filter(Boolean).join('\n'),next=[...diary.map(x=>x.next),...planned.filter(x=>x.status!=='Done').map(x=>x.title)].filter(Boolean).join('; ');edit({type:'Weekly review',title:'Weekly review · '+dates[0],topic:'Other',date:dates[0],notes,verification:gaps,next,related:[...diary,...planned].map(x=>x.id)},'','Weekly review')}
-function v7weekly(){let a=$('actions'),c=$('content'),days=v7week(),planned=v7planned(),hours=planned.reduce((n,x)=>n+Number(x.hours||0),0);let sums=topics.map(t=>[t,planned.filter(x=>x.topic===t).reduce((n,x)=>n+Number(x.hours||0),0)]).filter(([,n])=>n);let p=document.createElement('details');p.className='v7group';p.innerHTML=`<summary>Weekly allocation & outcomes</summary><p>${hours} planned / ${target} target hours ${hours>target?' · Over target by '+(hours-target)+' hours':''}</p>${sums.map(([t,n])=>`<div class="v7allocation"><span>${esc(t)}</span><progress value="${n}" max="${Math.max(hours,target)}"></progress><span>${n} h</span></div>`).join('')}${planned.filter(x=>x.milestone).map(x=>`<p>${esc(x.milestone)} · ${v7link(x.id)}</p>`).join('')}<p class="muted">Set intended outcomes in the milestone field of a project or study task.</p>`;c.prepend(p);v7addButton(a,'Weekly review',()=>v7review());v7addButton(a,'Carry forward',()=>v7carry());v7addButton(a,'Export calendar',()=>v7ics());for(let row of c.querySelectorAll('.row')){let id=row.querySelector('[data-open]')?.dataset.open;if(!id)continue;row.draggable=true;row.ondragstart=e=>{e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'}}for(let [i,el] of [...c.querySelectorAll('.week > section')].entries()){el.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='move'};el.ondrop=e=>{e.preventDefault();let x=items.find(x=>x.id===e.dataTransfer.getData('text/plain'));if(!x||['Paper','Mathematical result','Research diary','Weekly review'].includes(x.type))return;x.date=days[i];x.updated=v7now();save()};}}
-function v7carry(){let next=v7week(weekOffset+1),cur=v7week(),xs=v7planned().filter(x=>x.status!=='Done');let d=v7modal('Carry unfinished work forward',`<p>Move selected unfinished tasks to the corresponding day next week, ${next[0]}–${next[6]}.</p>${xs.map(x=>`<label><input style="width:auto" type="checkbox" data-id="${esc(x.id)}" checked> ${esc(x.title)} · ${esc(x.date)}</label>`).join('')||'<p>Nothing unfinished.</p>'}<button class="primary" data-move>Move selected</button>`);d.querySelector('[data-move]').onclick=()=>{for(let el of d.querySelectorAll('[data-id]:checked')){let x=items.find(x=>x.id===el.dataset.id);x.date=next[cur.indexOf(x.date)]||next[0];x.updated=v7now()}d.close();save()}}
+function v7weekly(){let a=$('actions'),c=$('content'),days=v7week(),planned=v7planned(),hours=planned.reduce((n,x)=>n+Number(x.hours||0),0);let sums=topics.map(t=>[t,planned.filter(x=>x.topic===t).reduce((n,x)=>n+Number(x.hours||0),0)]).filter(([,n])=>n);let p=document.createElement('details');p.className='v7group';p.innerHTML=`<summary>Weekly allocation & outcomes</summary><p>${hours} planned / ${target} target hours ${hours>target?' · Over target by '+(hours-target)+' hours':''}</p>${sums.map(([t,n])=>`<div class="v7allocation"><span>${esc(t)}</span><progress value="${n}" max="${Math.max(hours,target)}"></progress><span>${n} h</span></div>`).join('')}${planned.filter(x=>x.milestone).map(x=>`<p>${esc(x.milestone)} · ${v7link(x.id)}</p>`).join('')}<p class="muted">Set intended outcomes in the milestone field of a project or study task.</p>`;c.prepend(p);v7addButton(a,'Weekly review',()=>v7review());v7addButton(a,'Carry forward',()=>v7carry());v7addButton(a,'Export calendar',()=>v7ics());}
+function v7carry(){let next=v7week(weekOffset+1),cur=v7week(),xs=v7planned().filter(x=>x.status!=='Done');let d=v7modal('Carry unfinished work forward',`<p>Move selected unfinished tasks to the corresponding day next week, ${next[0]}–${next[6]}.</p>${xs.map(x=>`<label><input style="width:auto" type="checkbox" data-id="${esc(x.id)}" checked> ${esc(x.title)} · ${esc(x.date)}</label>`).join('')||'<p>Nothing unfinished.</p>'}<button class="primary" data-move>Move selected</button>`);d.querySelector('[data-move]').onclick=()=>{const edits=all(d,'[data-id]:checked').map(el=>findItem(el.dataset.id)).filter(Boolean).map(x=>({x,to:next[cur.indexOf(x.date)]||next[0]}));d.close();scheduleChanges(edits)}}
 function v7ics(){let xs=v7planned();if(!xs.length)return alert('No planned work this week.');if(!confirm('Export unencrypted all-day study tasks as a calendar file? Import it manually into Google Calendar.'))return;let clean=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&'),stamp=v7now().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),date=s=>s.replace(/-/g,'');let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Math Workspace//Weekly Plan//EN'];for(let x of xs){let tomorrow=new Date(x.date+'T12:00:00');tomorrow.setDate(tomorrow.getDate()+1);lines.push('BEGIN:VEVENT','UID:'+x.id+'@math-workspace','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+date(x.date),'DTEND;VALUE=DATE:'+date(dateKey(tomorrow)),'SUMMARY:'+clean(x.title),'DESCRIPTION:'+clean([x.topic,x.hours?x.hours+' planned hours':'',x.milestone].filter(Boolean).join('\n')),'END:VEVENT')}lines.push('END:VCALENDAR');download(lines.join('\r\n')+'\r\n','weekly-plan.ics','text/calendar')}
 // A quick-add palette and distraction-free editor; no changes to persistence.
-const v7baseEdit=edit;edit=function(x={},date='',kind){v7baseEdit(x,date,kind);decorateEditor(editSeed);editDependencies();editorCitations=new Map();attachCiteButton($('form'),$('form').querySelector('.editorFoot'),editorCitations,editing);let bar=document.createElement('div');bar.className='v7bar';let focus=v7addButton(bar,'Writing mode',()=>{$('editor').classList.toggle('v7focus');focus.textContent=$('editor').classList.contains('v7focus')?'Exit writing mode':'Writing mode'});focus.type='button';let preview=v7addButton(bar,'Live math preview',()=>{let p=$('formBody').querySelector('.v7preview');if(p){p.remove();return}p=document.createElement('div');p.className='v7preview';p.setAttribute('aria-live','polite');$('formBody').append(p);let update=()=>{p.textContent=[...$('formBody').querySelectorAll('textarea')].map(el=>el.value).filter(Boolean).join('\n\n');typeset(p)};$('formBody').oninput=()=>{if(p.isConnected)update()};update()});preview.type='button';$('formBody').prepend(bar)};
-document.addEventListener('keydown',e=>{if($('app').hidden||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]'))return;if(e.key==='/'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('search').focus()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();choose()}});
-
+const v7baseEdit=edit;edit=function(x={},date='',kind){v7baseEdit(x,date,kind);decorateEditor(editSeed);editDependencies();editorCitations=new Map();attachCiteButton($('form'),$('form').querySelector('.editorFoot'),editorCitations,editing);setupWriter()};
 // Search aliases supplement the existing search; all data stays local.
 const v7aliasGroups=[['bcm','big cohen-macaulay','big cohen macau lay','big cohen macau lay algebra','big cohen macaulay'],['hkr','hochschild-kostant-rosenberg','hochschild kostant rosenberg'],['hilbert-kunz','hilbert kunz','hk multiplicity'],['f-finite','f finite','f-finiteness'],['f-regular','f regular','f-regularity'],['f-rational','f rational','f-rationality'],['absolute integral closure','r^+','r^{+}']];
 const v7originalFiltered=filtered;filtered=function(){let q=$('search').value.trim().toLowerCase(),aliases=v7aliasGroups.find(g=>g.includes(q));if(!aliases)return v7originalFiltered();let old=$('search').value;try{let seen=new Map();for(let alias of aliases){$('search').value=alias;for(let x of v7originalFiltered())seen.set(x.id,x)}return [...seen.values()]}finally{$('search').value=old}};
@@ -1143,10 +1270,10 @@ function saveNew(x){
 function itemLinks(ids,remove){
   return ids.map((id,i)=>`<div class="v8-linkrow"><span>${esc(findItem(id)?.title||'Missing record')}</span>${tagButton('Remove','data-'+remove+'="'+i+'"')}</div>`).join('');
 }
-function recordLabel(x){
+function recordLabel(x,counts){
   // Imported labels remain intact. Missing or repeated labels get a stable alias.
   const v=fieldText(x.number);
-  return /^[A-Za-z0-9:_.+-]+$/.test(v)&&!v.startsWith('portal:')&&!items.some(y=>isResult(y)&&y.id!==x.id&&fieldText(y.number)===v)
+  return /^[A-Za-z0-9:_.+-]+$/.test(v)&&!v.startsWith('portal:')&&(counts?counts.get(v)===1:!items.some(y=>isResult(y)&&y.id!==x.id&&fieldText(y.number)===v))
     ?v:stableRef(x);
 }
 function stableRef(x){return 'portal:'+Array.from(String(x.id)).map(c=>/[a-zA-Z0-9-]/.test(c)?c:'_'+c.codePointAt(0).toString(16)+'_').join('')}
@@ -1281,6 +1408,7 @@ function exampleEditor(record=null,area=''){
   one(form,'[data-new]').onclick=add;one(form,'[data-cancel]').onclick=()=>d.close();
   attachCiteButton(form,one(form,'.v8-foot'),pending,x.id);
   if(!record)data.properties.push({name:'',status:'Unknown',proof:'',source:''});paint();
+  guardDraft(d,()=>JSON.stringify([[...new FormData(form)],data.properties,one(form,'[data-kind]').value,one(form,'[data-purpose]').value]),()=>form.requestSubmit());
   form.onsubmit=e=>{
     e.preventDefault();
     const props=data.properties.filter(p=>fieldText(p.name)||fieldText(p.proof)||p.source||p.status!=='Unknown');
@@ -1344,6 +1472,7 @@ function impactDialog(x){
     <label>Issue to investigate<textarea data-reason placeholder="Describe the gap or possible error">${esc(x.concern?.note||'')}</textarea></label>
     <p class="muted">Flagging clears affected verification checks and keeps the evidence you recorded.</p>
     <div class="v8-foot">${x.concern?tagButton('Resolve issue','data-resolve'):''}${tagButton('Flag for review','data-flag',true)}</div>`);
+  guardDraft(d,()=>one(d,'textarea').value,()=>one(d,'[data-flag]').click());
   function done(){stamp(x);d.close();save();detail(x)}
   one(d,'[data-flag]').onclick=()=>{
     const note=one(d,'textarea').value.trim();if(!note){one(d,'textarea').focus();return}
@@ -1436,6 +1565,7 @@ function resultChecks(x){
   const d=v8dialog('Check hypotheses',`<p>Applying dependencies in <strong>${esc(x.title)}</strong></p><div class="v8-checks"></div><div class="v8-foot">${tagButton('Save checks','data-save',true)}</div>`);
   let draft=[];
   checkPanel(one(d,'.v8-checks'),requiredIds(x),copyState(x.checks||[]),cs=>draft=cs);
+  guardDraft(d,()=>JSON.stringify(draft),()=>one(d,'[data-save]').click());
   one(d,'[data-save]').onclick=()=>{x.checks=keepCheckEvidence(draft.filter(c=>c.text.trim()),x.checks,requiredIds(x));stamp(x);d.close();save();detail(x)};
 }
 function proofNotebook(x,extra){
@@ -1494,6 +1624,7 @@ function proofNotebook(x,extra){
   }
   one(d,'[data-add]').onclick=()=>{draft.push(newStep());paint();all(wrap,'textarea[data-prop=deduction]').at(-1).focus()};
   one(d,'[data-save]').onclick=commit;paint();
+  guardDraft(d,()=>JSON.stringify(draft),commit);
   if(extra)all(wrap,'textarea[data-prop=deduction]').at(-1).focus();
 }
 
@@ -1529,6 +1660,7 @@ function questionEvent(x){
     else addControl(link,'+ Link evidence or a related question',()=>chooseRecord('Link an entry',items.filter(y=>y.id!==x.id),y=>{related=y;drawLink()}));
   }
   drawLink();attachCiteButton(f,one(f,'.v8-foot'),pending,x.id);
+  guardDraft(d,()=>JSON.stringify([[...new FormData(f)],related?.id]),()=>f.requestSubmit());
   f.onsubmit=e=>{
     e.preventDefault();const event=Object.fromEntries(new FormData(f));event.note=event.notes.trim();delete event.notes;
     if(!event.note||!storeDraftKeys({notes:event.note},pending))return;
@@ -1924,5 +2056,545 @@ function v8BeforeSave(old,x){
 }
 const beforeV8Render=render;
 render=function(){beforeV8Render();v8Page()};
+
+
+
+// V8.1. Search the unlocked records in memory. Never add query terms or titles to history.
+const folded=v=>fieldText(v).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+const entryIndex=x=>{
+  const key=x.type==='Paper'?keyList(x).join(' '):x.number;
+  const info=[key,x.authors,x.publication,x.source,x.tags,x.topic,x.date,x.kind,x.type,x.example?.kind,x.example?.purpose].filter(Boolean);
+  const body=Object.keys(fields).filter(k=>k!=='bib'&&fields[k][1]==='textarea').map(k=>x[k]);
+  body.push(...v8Keys(x),x.next,x.milestone,...(x.proofSteps||[]).flatMap(s=>[s.deduction,s.justification,s.hypotheses,s.counterexample]),
+    ...(x.example?.properties||[]).map(p=>p.name+' '+p.status),...(x.evolution||[]).flatMap(e=>[e.kind,e.title]));
+  return {title:x.title,key:folded(key),primary:folded(x.title),secondary:folded(info.join(' ')),body:folded(body.filter(Boolean).join('\n')),
+    type:x.type,kind:itemType(x),updated:x.updated||'',meta:[isResult(x)?resultCaption(x):x.type==='Paper'?[paperCaption(x),paperKey(x)].filter(Boolean).join(' · '):x.date,x.topic].filter(Boolean).join(' · '),
+    run:()=>detail(x)};
+};
+function commandItems(){
+  const commands=[];
+  function put(title,kind,run,hint=''){
+    commands.push({title,kind,run,primary:folded(title),secondary:folded(hint),meta:hint,command:true});
+  }
+  put('New entry','Create',choose,'Choose an entry type');
+  put('Write in today’s diary','Create',()=>action('diary-today'),'Research diary');
+  put('Plan this week','Go to',()=>{weekOffset=0;go('Weekly plan')},'Weekly planner');
+  for(const t of types)put('New '+t.toLowerCase(),'Create',()=>edit({},'',t),names[t]);
+  put('New example','Create',()=>exampleEditor(null,topics.includes(view)?view:$('topicFilter').value),'Counterexample');
+  put('Build manuscript','Tools',()=>manuscriptEditor(),'LaTeX export');
+  put('Compare literature','Tools',()=>compareLiterature(),'Papers and results');
+  if(items.some(reviewPending))put('Needs review','Tools',reviewQueue,'Affected results and proofs');
+  for(const [,sections] of groups)for(const t of sections)put(names[t]||t,'Go to',()=>go(t),topics.includes(t)?'Research area':'');
+  return commands;
+}
+function rankHits(pool,query){
+  const q=folded(query),synonyms=v7aliasGroups.find(g=>g.includes(q))||[q];
+  const terms=synonyms.map(s=>s.split(/\s+/));
+  const rank=r=>{
+    let best=Infinity;
+    for(let i=0;i<terms.length;i++){
+      const phrase=synonyms[i],extra=phrase===q?0:3;
+      if(!phrase)return 0;
+      const prefix=r.primary.startsWith(phrase);
+      const n=r.key===phrase||r.primary===phrase?0:prefix||r.key?.startsWith(phrase)?1:
+        terms[i].every(t=>r.primary.includes(t))?2:
+        terms[i].every(t=>r.primary.includes(t)||r.secondary.includes(t))?4:
+        terms[i].every(t=>r.primary.includes(t)||r.secondary.includes(t)||r.body?.includes(t))?7:Infinity;
+      best=Math.min(best,n+extra);
+    }
+    return best;
+  };
+  return pool.map(r=>({r,n:rank(r)})).filter(s=>Number.isFinite(s.n))
+    .sort((a,b)=>a.n-b.n||Number(!!a.r.command)-Number(!!b.r.command)||(b.r.updated||'').localeCompare(a.r.updated||'')).map(s=>s.r);
+}
+function openFinder(){
+  if($('app').hidden||document.querySelector('dialog[open]'))return;
+  const d=v8dialog('Find or create',`<input type="search" role="combobox" aria-label="Find or create" aria-controls="jump-items" aria-expanded="true" aria-autocomplete="list" placeholder="Title, author, label, or words in your notes…" autocomplete="off" spellcheck="false">
+    <div class="jump-tabs" role="group" aria-label="Filter search"></div>
+    <div id="jump-items" role="listbox" aria-label="Matching entries"></div>
+    <div class="jump-help"><span role="status"></span><small>↑ ↓ to browse · Enter to open · Esc to close</small></div>`);
+  d.classList.add('jump-dialog');
+  const input=one(d,'input'),list=one(d,'[role=listbox]'),tabs=one(d,'.jump-tabs'),count=one(d,'[role=status]');
+  const commands=commandItems(),pool=items.map(entryIndex).sort((a,b)=>b.updated.localeCompare(a.updated));
+  const subsets={All:()=>true,Papers:r=>r.type==='Paper',Results:r=>r.type==='Mathematical result',
+    Writing:r=>['Research note','Research diary','Proof attempt','Weekly review'].includes(r.type),
+    Questions:r=>['Open problem','Research direction'].includes(r.type),Actions:r=>r.command};
+  let category='All',rows=[],cursor=0;
+  function select(i,scroll=true){
+    const old=list.children[cursor];if(old)old.setAttribute('aria-selected','false');
+    if(!rows.length){input.removeAttribute('aria-activedescendant');return}
+    cursor=(i+rows.length)%rows.length;
+    const el=list.children[cursor];el.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',el.id);
+    if(scroll)el.scrollIntoView({block:'nearest'});
+  }
+  function paint(){
+    const q=input.value.trim();
+    for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===category));
+    const results=category==='All'&&!q?[...commands.slice(0,3),...pool]:
+      rankHits((category==='Actions'?commands:category==='All'?[...pool,...commands]:pool).filter(subsets[category]),q);
+    rows=results.slice(0,60);
+    count.textContent=category==='All'&&!q?'Quick actions and recent work':
+      results.length>rows.length?'First 60 of '+results.length:quantity(rows.length,'match','matches');
+    list.innerHTML=rows.map((r,i)=>`<div id="jump-row-${i}" role="option" aria-selected="false" data-index="${i}"><div><strong>${esc(r.title)}</strong>${r.meta?'<small>'+esc(r.meta)+'</small>':''}</div><span>${esc(r.kind)}</span></div>`).join('')||emptyBlock('No matches. Try fewer words or select All.');
+    list.scrollTop=0;cursor=0;select(0,false);
+  }
+  function chooseHit(i){
+    const r=rows[i];if(!r)return;
+    d.close();r.run();
+  }
+  for(const title of Object.keys(subsets))addControl(tabs,title,()=>{category=title;paint();input.focus()});
+  list.onclick=e=>{const el=e.target.closest('[data-index]');if(el)chooseHit(+el.dataset.index)};
+  list.onpointermove=e=>{const el=e.target.closest('[data-index]');if(el&&cursor!==+el.dataset.index&&e.pointerType==='mouse')select(+el.dataset.index,false)};
+  input.oninput=paint;
+  input.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();select(cursor+(e.key==='ArrowDown'?1:-1))}
+    if(e.key==='Enter'){e.preventDefault();chooseHit(cursor)}
+    if(e.key==='Escape'){e.preventDefault();d.close()}
+  };
+  input.focus();paint();
+}
+$('findWorkspace').onclick=openFinder;
+document.addEventListener('keydown',e=>{
+  if(e.isComposing||e.defaultPrevented||$('app').hidden||document.querySelector('dialog[open]'))return;
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'){
+    e.preventDefault();openFinder();return;
+  }
+  if(e.target.closest('input,textarea,select,[contenteditable]'))return;
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyN'){e.preventDefault();choose();return}
+  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    e.preventDefault();if($('filters').hidden)openFinder();else $('search').focus();
+  }
+});
+
+// Follow references without replacing the browser URL or losing the reader's place.
+const detailHistory=[];
+let currentEntry=null;
+const entryDetail=detail;
+function navigateEntry(x,returning){
+  if(!x)return;
+  const dialog=$('detail');
+  if(!dialog.open){detailHistory.length=0;currentEntry=null}
+  if(!returning&&currentEntry&&x.id!==currentEntry){
+    detailHistory.push({id:currentEntry,top:dialog.scrollTop});
+    if(detailHistory.length>60)detailHistory.shift();
+  }
+  currentEntry=x.id;entryDetail(x);
+  const head=one($('detailBody'),'.detailtop');
+  while(detailHistory.length&&!findItem(detailHistory.at(-1).id))detailHistory.pop();
+  if(detailHistory.length){
+    const before=detailHistory.at(-1),prev=findItem(before.id);
+    const b=addControl(head,'← Back',()=>{detailHistory.pop();navigateEntry(prev,before)});
+    b.title='Back to '+prev.title;head.prepend(b);
+  }
+  if(returning){
+    dialog.scrollTop=returning.top;
+    mathQueue.finally(()=>{if(dialog.open&&currentEntry===x.id)dialog.scrollTop=returning.top});
+  }
+}
+detail=x=>navigateEntry(x,null);
+
+
+
+// Complete keys at the caret. Reuse the paper picker's pending keys until Save.
+function completionRange(value,start,end){
+  if(start!==end||start==null)return null;
+  const prefix=value.slice(0,start),at=prefix.lastIndexOf('\\');
+  if(at<0||start-at>300||prefix[at-1]==='\\')return null;
+  const input=prefix.slice(at);
+  const ref=/^\\(?:ref|eqref|cref|Cref|autoref)\s*\{([^{}\n]*)$/.exec(input);
+  if(ref){
+    const query=ref[1].split(',').at(-1).trimStart();
+    const right=value.slice(end).match(/^[\w.:+-]*(?=\s*[,}])/);
+    return {ref:true,start:start-query.length,end:end+(right?.[0]?.length||0),query:query.trim(),close:!right};
+  }
+  if(!input.includes('ite'))return null;
+  const paper=citationRange(value,start,end);
+  return paper.wrap?null:{...paper,ref:false};
+}
+function suggestionPool(ref,ownId,pending){
+  const list=[],index=ref?null:paperIndex(),reserved=ref?null:new Set([...index.keys(),...pending.values()]);
+  const counts=new Map();
+  if(ref)for(const y of items.filter(isResult)){const n=fieldText(y.number);counts.set(n,(counts.get(n)||0)+1)}
+  const kinds=items.filter(x=>x.id!==ownId&&(ref?isResult(x):x.type==='Paper'));
+  for(const x of kinds){
+    let k,extra,newKey=false;
+    if(ref){
+      k=recordLabel(x,counts);extra=[x.source,x.kind,x.number,x.tags,x.topic];
+    }else{
+      const stored=paperKey(x);
+      k=stored||pending.get(x.id);
+      if(stored&&resolvePaper(index,k)!==x)continue;
+      if(!k){k=proposeKey(x,reserved);reserved.add(k)}
+      if(!validKey(k))continue;
+      newKey=!stored;
+      extra=[x.authors,x.publication,x.localFile,x.tags,...keyList(x)];
+    }
+    list.push({x,k,newKey,key:folded(k),primary:folded(x.title),secondary:folded(extra.filter(Boolean).join(' ')),updated:x.updated||''});
+  }
+  return list;
+}
+function insertSuggestion(field,range,hit,pending){
+  if(hit.newKey)pending.set(hit.x.id,hit.k);
+  field.setRangeText(hit.k+(range.close?'}':''),range.start,range.end,'end');
+  const pos=field.selectionEnd;
+  if(!range.close&&field.value[pos]==='}')field.setSelectionRange(pos+1,pos+1);
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+}
+let activeMenu=null;
+function hideSuggestions(){
+  if(!activeMenu)return;
+  const {field,menu}=activeMenu;
+  activeMenu=null;
+  menu.remove();
+  for(const name of ['aria-autocomplete','aria-controls','aria-activedescendant'])field.removeAttribute(name);
+}
+function positionSuggestions(){
+  if(!activeMenu)return;
+  const {field,menu}=activeMenu;
+  if(!field.isConnected||!menu.isConnected||document.activeElement!==field)return hideSuggestions();
+  const rect=field.getBoundingClientRect(),dlg=menu.closest('dialog').getBoundingClientRect();
+  const vw=document.documentElement.clientWidth,vh=window.visualViewport?.height||window.innerHeight;
+  const bottom=Math.min(dlg.bottom,vh)-8,top=Math.max(0,dlg.top)+8;
+  if(rect.bottom<top||rect.top>bottom)return hideSuggestions();
+  const width=Math.min(490,vw-24,dlg.width-18);
+  menu.style.width=width+'px';
+  menu.style.left=Math.max(10,Math.min(rect.left,dlg.right-width-8,vw-width-10))+'px';
+  let y=rect.bottom,above=rect.top;
+  if(rect.height>105){
+    // Match textarea wrapping to locate the current line, including within scrolled notes.
+    const style=getComputedStyle(field),mirror=document.createElement('div');
+    mirror.style.cssText='position:fixed;top:0;left:-20000px;visibility:hidden;overflow-wrap:break-word;white-space:pre-wrap;';
+    for(const key of ['font','fontSize','fontFamily','letterSpacing','lineHeight','padding','wordSpacing','tabSize'])mirror.style[key]=style[key];
+    mirror.style.width=field.clientWidth+'px';
+    mirror.textContent=field.value.slice(0,field.selectionStart);
+    const mark=document.createElement('span');mark.textContent='|';mirror.append(mark);
+    document.body.append(mirror);
+    above=rect.top+mark.offsetTop-field.scrollTop;
+    y=above+Math.max(mark.offsetHeight,parseFloat(style.lineHeight)||20)+3;mirror.remove();
+  }
+  const below=bottom-y-3,up=above-top-3;
+  const flip=below<Math.min(210,menu.scrollHeight)&&up>below;
+  const h=Math.max(66,Math.min(245,flip?up:below));
+  menu.style.maxHeight=h+'px';
+  menu.style.top=Math.max(top,Math.min(bottom-menu.offsetHeight,flip?above-menu.offsetHeight-3:y+3))+'px';
+}
+const completionScopes=new WeakMap();
+function enableCompletion(scope,selector,pending,ownId){
+  const dialog=scope.closest('dialog');
+  const fresh={pending,ownId,pool:new Map()};
+  const installed=completionScopes.has(scope);completionScopes.set(scope,fresh);
+  if(installed)return;
+  const hide=()=>{if(activeMenu?.scope===scope)hideSuggestions()};
+  const update=field=>{
+    if(document.activeElement!==field||!field.matches(selector))return hide();
+    const range=completionRange(field.value,field.selectionStart,field.selectionEnd);
+    if(!range)return hide();
+    const data=completionScopes.get(scope);
+    if(!data.pool.has(range.ref))data.pool.set(range.ref,suggestionPool(range.ref,data.ownId,data.pending));
+    const matches=rankHits(data.pool.get(range.ref),range.query).slice(0,6);
+    if(!matches.length)return hide();
+    hideSuggestions();
+    const menu=document.createElement('div');menu.id='tex-suggestions';menu.className='tex-suggestions';
+    menu.setAttribute('role','listbox');menu.setAttribute('aria-label',range.ref?'Result labels':'Citation keys');
+    menu.innerHTML=matches.map((r,i)=>`<div id="tex-pick-${i}" role="option" data-i="${i}" aria-selected="false"><div><strong>${esc(r.x.title)}</strong><small>${esc(range.ref?resultCaption(r.x):paperCaption(r.x))}</small></div><code>${esc(r.k)}${r.newKey?' · new':''}</code></div>`).join('');
+    dialog.append(menu);
+    field.setAttribute('aria-controls',menu.id);field.setAttribute('aria-autocomplete','list');
+    const state=activeMenu={scope,menu,field,cursor:0};
+    function select(i){
+      menu.children[state.cursor].setAttribute('aria-selected','false');
+      state.cursor=(i+matches.length)%matches.length;
+      const el=menu.children[state.cursor];el.setAttribute('aria-selected','true');field.setAttribute('aria-activedescendant',el.id);
+      menu.scrollTop=Math.max(0,Math.min(menu.scrollTop,el.offsetTop));
+      if(el.offsetTop+el.offsetHeight>menu.scrollTop+menu.clientHeight)menu.scrollTop=el.offsetTop+el.offsetHeight-menu.clientHeight;
+    }
+    function accept(i){
+      if(activeMenu!==state||!field.isConnected)return;
+      const now=completionRange(field.value,field.selectionStart,field.selectionEnd);
+      hide();
+      if(!now||now.ref!==range.ref||now.query!==range.query)return;
+      data.pool.clear();insertSuggestion(field,now,matches[i],data.pending);
+    }
+    state.step=n=>select(state.cursor+n);state.accept=()=>accept(state.cursor);
+    menu.onmousedown=e=>e.preventDefault();
+    menu.onclick=e=>{const el=e.target.closest('[data-i]');if(el)accept(+el.dataset.i)};
+    positionSuggestions();select(0);
+  };
+  scope.addEventListener('input',e=>{
+    if(e.isComposing)return hide();
+    if(!e.isTrusted)completionScopes.get(scope).pool.clear();
+    update(e.target);
+  });
+  scope.addEventListener('compositionend',e=>update(e.target));
+  scope.addEventListener('focusout',e=>{if(e.target===activeMenu?.field)hide()});
+  scope.addEventListener('click',e=>{if(e.target===activeMenu?.field)hide()});
+  scope.addEventListener('keydown',e=>{
+    const s=activeMenu;
+    if(!s||s.field!==e.target||e.isComposing)return;
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hide();return}
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey){hide();return}
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      e.preventDefault();s.step(e.key==='ArrowUp'?-1:1);
+    }else if(e.key==='Enter'||e.key==='Tab'){
+      e.preventDefault();e.stopPropagation();s.accept();
+    }else if(['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key))hide();
+  },true);
+  dialog.addEventListener('scroll',e=>{if(activeMenu?.scope===scope&&e.target!==activeMenu.menu)positionSuggestions()},true);
+  dialog.addEventListener('close',()=>{hide();completionScopes.get(scope).pool.clear()});
+}
+window.addEventListener('resize',positionSuggestions);
+
+
+
+// Warn on accidental dismissal. The signatures are held only for as long as the dialog is open.
+const guardedDrafts=new Map();
+function draftDirty(d){
+  const s=guardedDrafts.get(d);
+  return !!(d.open&&s&&s.read()!==s.original);
+}
+function beforeLeaving(e){
+  if([...guardedDrafts.keys()].some(draftDirty)){e.preventDefault();e.returnValue=''}
+}
+function guardDraft(d,read,saveAction){
+  const ds={read,saveAction,original:read()};
+  guardedDrafts.set(d,ds);window.addEventListener('beforeunload',beforeLeaving);
+  if(d.dataset.guarded)return;
+  d.dataset.guarded='true';
+  function cancel(e){
+    if(draftDirty(d)&&!confirm('Discard your unsaved changes?')){
+      e.preventDefault();e.stopImmediatePropagation();
+    }
+  }
+  d.addEventListener('cancel',cancel);
+  d.addEventListener('click',e=>{
+    if(e.target.closest('#cancel,[data-v7-close],[data-cancel]'))cancel(e);
+  },true);
+  d.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||e.isComposing||e.repeat||e.altKey||e.shiftKey)return;
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){
+      e.preventDefault();guardedDrafts.get(d)?.saveAction();
+    }
+  });
+  d.addEventListener('close',()=>{
+    if(d.open)return;
+    guardedDrafts.delete(d);
+    if(!guardedDrafts.size)window.removeEventListener('beforeunload',beforeLeaving);
+  });
+}
+// Keep source intact. MathJax only knows its own labels, so handle portal references first.
+function writerRenderer(source,pending){
+  const pendingPapers=new Map([...pending].map(([id,k])=>[k,findItem(id)]));
+  let index;
+  const pattern=new RegExp('('+citeCmd+'|'+String.raw`\\(?:ref|eqref|cref|Cref|autoref)\s*)\{([^{}]+)\}`,'g');
+  return text=>{
+    let out='',end=0;
+    for(const m of text.matchAll(pattern)){
+      const isPaper=/cite/i.test(m[1]);
+      const keys=m[2].split(',').map(k=>k.trim());
+      const labels=keys.map(k=>{
+        const x=isPaper?pendingPapers.get(k)||resolvePaper(index??=paperIndex(),k):v7resolve(k,source);
+        return '<code class="writer-ref'+(x?'':' unknown')+'" title="'+esc(x?.title||'Unresolved or ambiguous reference')+'">'+esc(k)+'</code>';
+      });
+      const note=[...m[1].matchAll(/\[([^\]]*)\]/g)].map(r=>r[1]).filter(Boolean).join(', ');
+      const before=text.slice(0,m.index);
+      const inside=(before.match(/(?<!\\)\$\$/g)||[]).length%2||(before.match(/(?<!\\)\$/g)||[]).length%2||
+        before.lastIndexOf('\\(')>before.lastIndexOf('\\)')||before.lastIndexOf('\\[')>before.lastIndexOf('\\]');
+      const rendered=labels.join(', ')+(note?', '+esc(note):'');
+      out+=esc(text.slice(end,m.index));
+      if(inside){
+        const key=keys.join(', ').replace(/([_#%&$])/g,'\\$1');
+        out+=/^[\w:., +-]+$/.test(keys.join(', '))?esc('\\text{'+(isPaper?'['+key+']':key)+'}'):esc(m[0]);
+      }else out+=isPaper?'['+rendered+']':rendered;
+      end=m.index+m[0].length;
+    }
+    return out+esc(text.slice(end));
+  };
+}
+function setupWriter(){
+  const d=$('editor'),f=$('form'),body=$('formBody'),previewButton=$('preview');
+  const textFields=all(body,'textarea:not([name=bib]):not([name=links])');
+  const bar=document.createElement('div');bar.className='writer-tools';
+  let showing=false,timer=0,last=null,writing=false,changed=null;
+  const panel=document.createElement('div');panel.className='writer-panel';panel.hidden=true;
+  panel.setAttribute('role','region');panel.setAttribute('aria-label','Live math preview');
+  const h=one(body,'h2');h.after(bar);
+  const focus=addControl(bar,'Writing mode',()=>{
+    writing=!writing;
+    focus.textContent=writing?'Exit writing mode':'Writing mode';
+    focus.setAttribute('aria-pressed',String(writing));
+    d.classList.toggle('v7focus',writing);
+    togglePreview(writing);
+    if(writing){
+      const start=textFields.find(el=>el.getClientRects().length)||textFields[0];
+      if(start){const section=start.closest('details');if(section)section.open=true;start.focus()}
+    }
+  });
+  focus.setAttribute('aria-pressed','false');
+  const count=document.createElement('small');count.className='writer-count';bar.append(count);
+  body.after(panel);
+  d.classList.remove('v7focus','writer-split');
+  previewButton.textContent='Live preview';
+  previewButton.setAttribute('aria-pressed','false');previewButton.hidden=focus.hidden=!textFields.length;
+  const saveButton=one(f,'button[type=submit]');
+  saveButton.setAttribute('aria-keyshortcuts','Control+Enter Meta+Enter');
+  saveButton.title='Save (Ctrl or ⌘ + Enter)';
+  one(body,'.editorhint').textContent=textFields.length?'Type \\cite{ or \\ref{ for suggestions. Save with Ctrl/⌘ + Enter.':'Save with Ctrl/⌘ + Enter.';
+  function update(){
+    const data=textFields.filter(el=>el.value.trim()).map(el=>[el.name,el.closest('label')?.firstChild?.textContent||fields[el.name]?.[0],el.value]);
+    const words=data.reduce((n,a)=>n+a[2].trim().split(/\s+/).length,0);
+    count.textContent=words?quantity(words,'word'):'';
+    if(!showing||!d.open)return;
+    const title=one(body,'[name=title]')?.value||'Untitled';
+    const source=one(body,'[name=source]')?.value||editSeed.source;
+    const sig=JSON.stringify([data,title,source,[...editorCitations]]);if(sig===last)return;
+    const renderText=writerRenderer(source,editorCitations);
+    last=sig;
+    const scroll=panel.scrollTop;
+    window.MathJax?.typesetClear?.([panel]);
+    panel.innerHTML='<div class="writer-cap">Preview</div><h3>'+renderText(title)+'</h3>'+
+      (data.length?data.map(([name,label,value])=>`<section data-preview-field="${esc(name)}"><h4>${esc(label)}</h4><p>${renderText(value)}</p></section>`).join(''):emptyBlock('Your writing and mathematics will appear here.'));
+    if(!window.MathJax?.startup?.promise)panel.insertAdjacentHTML('beforeend','<small>Showing LaTeX source until MathJax is available.</small>');
+    const destination=changed;changed=null;
+    panel.scrollTop=scroll;
+    typeset(panel).then(()=>{
+      if(!panel.isConnected||!showing||sig!==last)return;
+      panel.scrollTop=scroll;
+      const part=all(panel,'[data-preview-field]').find(p=>p.dataset.previewField===destination);
+      if(!part)return;
+      const bounds=part.getBoundingClientRect(),frame=panel.getBoundingClientRect();
+      if(bounds.top>frame.bottom-40||bounds.bottom<frame.top+20)panel.scrollTop+=bounds.top-frame.top-16;
+    });
+  }
+  function togglePreview(on){
+    showing=on;panel.hidden=!showing;d.classList.toggle('writer-split',showing);
+    previewButton.textContent=showing?'Hide preview':'Live preview';
+    previewButton.setAttribute('aria-pressed',String(showing));
+    if(showing){last=null;update()}
+  }
+  function onEdit(e){
+    changed=e.target?.name;
+    clearTimeout(timer);timer=setTimeout(update,225);
+  }
+  function afterMathLoad(){last=null;update()}
+  body.addEventListener('input',onEdit);
+  window.addEventListener('load',afterMathLoad);
+  previewButton.onclick=()=>togglePreview(!showing);
+  update();
+  const reading=()=>JSON.stringify([[...new FormData(f)],requiredIds(editSeed)]);
+  guardDraft(d,reading,()=>f.requestSubmit(saveButton));
+  d.addEventListener('close',()=>{
+    clearTimeout(timer);last=null;showing=false;
+    body.removeEventListener('input',onEdit);window.removeEventListener('load',afterMathLoad);
+    window.MathJax?.typesetClear?.([panel]);panel.remove();
+    if(!d.open)d.classList.remove('v7focus','writer-split');
+  },{once:true});
+}
+
+
+
+// Keep one reversible scheduling action, scoped to the same in-memory records.
+let lastSchedule=null;
+const schedulable=x=>!!x&&!isPlan(x)&&!isExample(x)&&!['Paper','Mathematical result','Research diary','Weekly review'].includes(x.type);
+const weekDate=(s,opts={weekday:'short',day:'numeric',month:'short'})=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',opts);
+const hoursOf=(rows,name='hours')=>Math.round(rows.reduce((n,x)=>n+(Number(x[name])||0),0)*100)/100;
+function scheduleChanges(changes){
+  const edits=changes.filter(({x,to})=>schedulable(x)&&findItem(x.id)===x&&to!==(x.date||'')&&(!to||/^\d{4}-\d{2}-\d{2}$/.test(to)))
+    .map(({x,to})=>({x,to,from:x.date}));
+  if(!edits.length)return false;
+  for(const {x,to} of edits){x.date=to;stamp(x)}
+  lastSchedule=edits;
+  save();return true;
+}
+function canUndoSchedule(){
+  return !!(lastSchedule?.length&&lastSchedule.every(({x,to})=>findItem(x.id)===x&&x.date===to));
+}
+function undoSchedule(){
+  if(!canUndoSchedule()){lastSchedule=null;render();return false}
+  for(const {x,from} of lastSchedule){if(from===undefined)delete x.date;else x.date=from;stamp(x)}
+  lastSchedule=null;save();return true;
+}
+function schedulePicker(x){
+  const days=v7week(),now=dateKey(new Date()),defaultDate=x.date||(days.includes(now)?now:days[0]);
+  const d=v8dialog(x.date?'Move task':'Schedule task',`<h3>${esc(x.title)}</h3><p class="muted">Choose a day. Hours show your existing plan.</p>
+    <div class="plan-choices">${days.map(dt=>`<button data-to="${dt}" type="button" ${dt===x.date?'disabled':''}>
+      <strong>${weekDate(dt)}</strong> <small>${dt===x.date?'Current day':hoursOf(items.filter(y=>schedulable(y)&&y.date===dt))+' h'}</small></button>`).join('')}
+      ${x.date?tagButton('Back to backlog','data-to=""'):''}</div>
+    <form class="plan-other"><label>Another date<input type="date" min="0001-01-01" max="9999-12-31" required value="${esc(defaultDate)}"></label>
+      <button class="primary" type="submit">Set date</button></form>`);
+  d.classList.add('plan-picker');
+  function move(to){d.close();scheduleChanges([{x,to}])}
+  one(d,'.plan-choices').onclick=e=>{const b=e.target.closest('[data-to]');if(b)move(b.dataset.to)};
+  one(d,'form').onsubmit=e=>{e.preventDefault();move(one(d,'input').value)};
+}
+function weekMessage(){
+  if(!canUndoSchedule()){lastSchedule=null;return ''}
+  const {x,to}=lastSchedule[0];
+  const note=lastSchedule.length>1?'Rescheduled '+quantity(lastSchedule.length,'entry','entries'):
+    'Moved “'+x.title+'” '+(to?'to '+weekDate(to):'to the backlog');
+  return `<div class="plan-notice"><span role="status">${esc(note)}</span>${tagButton('Undo','data-undo')+tagButton('×','data-dismiss aria-label="Dismiss"')}</div>`;
+}
+function renderWeek(xs){
+  const days=v7week(),today=dateKey(new Date()),work=xs.filter(schedulable),planned=work.filter(x=>days.includes(x.date)),backlog=work.filter(x=>!x.date&&x.status!=='Done');
+  const daily=days.map(date=>planned.filter(x=>x.date===date));
+  const max=Math.max(1,...daily.flatMap(rows=>[hoursOf(rows),hoursOf(rows,'actual')]));
+  const hours=hoursOf(planned),logged=hoursOf(planned,'actual'),done=planned.filter(x=>x.status==='Done').length;
+  const filtered=[$('search'),$('topicFilter'),$('status'),$('priority')].some(el=>el.value);
+  const shortDay={month:'short',day:'numeric'};
+  const sum=$('summary');
+  sum.innerHTML=`<div class="plan-head"><div>${button('← Previous','prev')+button('This week','today')+button('Next →','next')}</div>
+    <strong>${weekDate(days[0],shortDay)} – ${weekDate(days[6],{...shortDay,year:'numeric'})}</strong></div>
+    <div class="plan-summary">
+      <div><span>${filtered?'Filtered plan':'Planned'}</span><strong>${hours} h</strong></div>
+      <div><span>Logged</span><strong>${logged} h</strong></div>
+      <div><span>Done</span><strong>${done} / ${planned.length}</strong></div>
+      <label>Target hours<input id="target" aria-label="Target hours" type="number" min="1" max="168" step="0.5" value="${esc(target)}"></label>
+      <div class="plan-track" aria-hidden="true"><i style="width:${Math.min(100,100*hours/target)}%"></i><i style="width:${Math.min(100,100*logged/target)}%"></i></div>
+    </div>${hours>target?'<small class="high">'+Math.round((hours-target)*100)/100+' h above target</small>':''}`;
+  $('target').onchange=()=>{const el=$('target');if(!el.value||!el.checkValidity()){el.value=target;return}target=Number(el.value);save()};
+  const board=$('content');
+  board.innerHTML=`<section class="plan-board">${weekMessage()}
+    <div class="week">${days.map((date,i)=>{
+      const rows=daily[i],n=hoursOf(rows),actual=hoursOf(rows,'actual');
+      return `<section class="card day-card" data-day="${date}" ${date===today?'aria-current="date"':''}>
+        <div class="day-head"><h3>${weekDate(date)}</h3>${tagButton('+','data-date="'+date+'" aria-label="Plan for '+weekDate(date)+'" title="Plan for '+weekDate(date)+'"')}</div>
+        <small>${date===today?'<b>Today · </b>':''}${n} h planned${actual?' · '+actual+' h logged':''}</small>
+        <div class="plan-track" aria-hidden="true"><i style="width:${n/max*100}%"></i><i style="width:${actual/max*100}%"></i></div>
+        ${rows.map(x=>`<div class="plan-task" data-work="${esc(x.id)}" draggable="true" data-done="${x.status==='Done'}">
+          <button type="button" class="rowtitle" data-open="${esc(x.id)}">${x.status==='Done'?'✓ ':''}${esc(x.title)}</button>
+          <div><small>${x.priority==='High'?'<span class="high">High · </span>':''}${Number(x.hours)?esc(x.hours)+' h':esc(x.status)}</small>
+            ${tagButton('Move','data-move-task title="Change date" aria-label="Move '+esc(x.title)+'"')}</div></div>`).join('')}
+      </section>`;
+    }).join('')}</div>
+    <section class="plan-backlog" data-day=""><h2 class="sectiontitle">Unscheduled backlog · ${backlog.length}</h2>
+      ${backlog.length?listHTML(backlog):'<small>Drop a task here to remove its date.</small>'}</section></section>`;
+  const notice=one(board,'.plan-notice');
+  if(notice){
+    one(notice,'[data-undo]').onclick=undoSchedule;
+    one(notice,'[data-dismiss]').onclick=()=>{lastSchedule=null;notice.remove()};
+  }
+  for(const b of all(board,'.plan-backlog .row')){
+    const x=findItem(one(b,'[data-open]').dataset.open);
+    b.dataset.work=x.id;b.draggable=true;
+    const tail=one(b,'.rowtail');
+    const move=addControl(tail,'Schedule',()=>schedulePicker(x));
+    move.setAttribute('aria-label','Schedule '+x.title);
+  }
+  for(const b of all(board,'[data-move-task]'))b.onclick=()=>schedulePicker(findItem(b.closest('[data-work]').dataset.work));
+  let dragged=null;
+  const zones=all(board,'[data-day]');
+  function reset(){dragged=null;for(const z of zones)z.classList.remove('over-day')}
+  for(const item of all(board,'[data-work]')){
+    item.ondragstart=e=>{
+      dragged=findItem(item.dataset.work);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-portal-schedule','move');
+    };
+    item.ondragend=reset;
+  }
+  for(const zone of zones){
+    zone.ondragover=e=>{if(dragged){e.preventDefault();e.dataTransfer.dropEffect='move';zone.classList.add('over-day')}};
+    zone.ondragleave=e=>{if(!zone.contains(e.relatedTarget))zone.classList.remove('over-day')};
+    zone.ondrop=e=>{if(!dragged)return;e.preventDefault();const x=dragged;reset();scheduleChanges([{x,to:zone.dataset.day}])};
+  }
+}
+
 
 </script></body></html>
